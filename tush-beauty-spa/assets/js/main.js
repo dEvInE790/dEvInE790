@@ -532,7 +532,11 @@
     const contact = $('#contact');
     goTo(contact, { keepFocus: true }).then(() => {
       const nameInput = $('#f-name');
-      if (nameInput && !$('#enquiryForm').hidden) nameInput.focus({ preventScroll: true });
+      if (!nameInput || $('#enquiryForm').hidden) return;
+      const formCard = $('.form-card');
+      // make sure the card has finished its reveal so the field can take focus
+      if (animate && formCard) gsap.to(formCard, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', overwrite: true });
+      requestAnimationFrame(() => nameInput.focus({ preventScroll: true }));
     });
   };
 
@@ -552,6 +556,9 @@
     $('#modalTitle').textContent = $('.service-card__title', card).textContent;
     $('#modalNum').textContent = $('.service-card__num', card).textContent;
     $('#modalText').innerHTML = $('.service-card__more', card).innerHTML;
+    const priceEl = $('#modalPrice');
+    priceEl.textContent = card.dataset.price || '';
+    priceEl.hidden = !card.dataset.price;
     const art = $('#modalArt');
     art.innerHTML = '';
     const media = $('.service-card__media', card).cloneNode(true);
@@ -718,7 +725,7 @@
         'Hi Tush Beauty Spa! I\'d like to book an appointment.',
         `Name: ${data.name.trim()}`,
         `Phone: ${data.phone.trim()}`,
-        `Treatment: ${data.treatment}`,
+        `Treatment: ${treatmentSelect.options[treatmentSelect.selectedIndex].text}`,
         `Preferred date: ${formatDate(data.date)}`,
       ].join('\n');
 

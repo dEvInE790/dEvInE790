@@ -24,12 +24,9 @@ Call / Book Now bar appears on phones.
 
 ## Before publishing — please check
 
-1. **"Deena Planning"** is shown exactly as written on the spa's flyer. Confirm the
-   exact service name with the business. Search `Deena Planning` in `index.html`:
-   it appears in the service card, the form dropdown and the JSON-LD block.
-2. **Service descriptions** are written to avoid prices and medical claims. Have the
+1. **Service descriptions** are written to avoid medical claims. Have the
    business review them.
-3. **Photos.** Every photograph on the site is a crop of the spa's own treatment-room
+2. **Photos.** Every photograph on the site is a crop of the spa's own treatment-room
    photo. No stock photos are used. Service cards use original gold line-art instead
    of photos. To add real treatment photos later, put an image inside a card's
    `.service-card__media`:
@@ -78,9 +75,8 @@ The "Kind Words" section appears automatically when the array has entries.
 | Glowing Bath | $200 | Body & Bath Rituals |
 | Party Glow Bath | $220 | Body & Bath Rituals |
 
-Deep Cleansing, Acne, Glowing, Deena Planning and Whitening facials were on the
-flyer but not on the price list. They are still shown, without a price ("call for
-pricing"). Confirm whether they're still offered, and their prices.
+The flyer treatments that had no price (Deep Cleansing, Acne, Glowing, Deena Planning
+and Whitening facials) were removed at the owner's request.
 
 To change a price: in `index.html`, update the card's `data-price` and its
 `service-card__price` / `ritual__price` text, the matching `<option>` in the

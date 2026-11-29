@@ -71,6 +71,7 @@ The "Kind Words" section appears automatically when the array has entries.
 | Tush Special Facial | $140 | Services (signature card) |
 | HydraFacial | $150 | Services |
 | Anti-Aging Facials | $120 | Services |
+| Skin Tag Removal | $200 | Services |
 | Body Scrub | $120 | Body & Bath Rituals |
 | Body Polish | $150 | Body & Bath Rituals |
 | Bridal Bath | $180 | Body & Bath Rituals |

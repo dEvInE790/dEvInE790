@@ -51,13 +51,13 @@ export default function Countdown({ compact = false }: { compact?: boolean }) {
     const over = Date.now() > new Date(EVENT.endsAt).getTime();
     return (
       <p className="font-display text-xl uppercase tracking-widest text-blood-400">
-        {over ? "That was KRAZY. See you next time." : "● We're live right now"}
+        {over ? "We vibed out. See you next time." : "● We're live right now"}
       </p>
     );
   }
   const vals = t ?? { d: 0, h: 0, m: 0, s: 0 };
   return (
-    <div className={`flex items-start gap-2 sm:gap-3 ${compact ? "scale-90" : ""}`} role="timer" aria-label="Countdown to December 17, 4 PM">
+    <div className={`flex items-start gap-2 sm:gap-3 ${compact ? "scale-90" : ""}`} role="timer" aria-label="Countdown to Wednesday December 16, 10 PM">
       <Digit value={vals.d} label="Days" />
       <span className="pt-2 font-display text-2xl text-blood sm:pt-3">:</span>
       <Digit value={vals.h} label="Hrs" />

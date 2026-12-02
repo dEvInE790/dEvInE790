@@ -6,7 +6,7 @@ import { EVENT, mapsUrl } from "@/lib/event";
 export default function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-white/5 px-4 pb-10 pt-20 sm:px-6">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[60%] bg-[radial-gradient(ellipse_at_50%_100%,rgba(225,6,0,.25),transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[60%] bg-[radial-gradient(ellipse_at_50%_100%,rgba(255,45,138,.25),transparent_70%)]" />
       <div className="relative mx-auto max-w-6xl text-center">
         <motion.p
           className="font-graffiti text-[18vw] leading-none text-blood sm:text-[12vw]"
@@ -33,11 +33,11 @@ export default function Footer() {
           </div>
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/35">Presented by</p>
-            <p className="mt-1">TribeWave Records × Motion Boys Squad</p>
+            <p className="mt-1">TribeWave Records</p>
           </div>
         </div>
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/5 pt-6 font-mono text-[10px] uppercase tracking-[0.25em] text-white/30 sm:flex-row">
-          <span>© 2026 Krazy Hours · 18+ · Drink responsibly</span>
+          <span>© 2026 Vibe Out Party · 18+ · Drink responsibly</span>
           <span className="flex gap-5">
             <Link href="/ticket" className="hover:text-white">My ticket</Link>
             <Link href="/admin" className="hover:text-white">Organisers</Link>

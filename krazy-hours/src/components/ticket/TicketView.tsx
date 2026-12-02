@@ -24,8 +24,8 @@ const ease = [0.16, 1, 0.3, 1] as const;
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 py-16">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(225,6,0,.28),transparent)]" />
-      <Link href="/" className="relative mb-8 font-graffiti text-3xl text-blood">KRAZY HOURS</Link>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(255,45,138,.28),transparent)]" />
+      <Link href="/" className="relative mb-8 font-graffiti text-3xl text-blood">VIBE OUT PARTY</Link>
       {children}
     </main>
   );
@@ -108,12 +108,12 @@ export default function TicketView({ data }: { data: TicketData }) {
               <path d="M9 9l6 6M15 9l-6 6" />
             </svg>
           ) : st === "pending" ? (
-            <motion.svg viewBox="0 0 24 24" className="mx-auto h-16 w-16" fill="none" stroke="#e10600" strokeWidth="1.6" strokeLinecap="round"
+            <motion.svg viewBox="0 0 24 24" className="mx-auto h-16 w-16" fill="none" stroke="#ff2d8a" strokeWidth="1.6" strokeLinecap="round"
               animate={{ rotate: [0, 0, 180, 180] }} transition={{ duration: 3, repeat: Infinity, times: [0, 0.4, 0.6, 1] }}>
               <path d="M6 3h12M6 21h12M7 3c0 5 10 7 10 9s-10 4-10 9M17 3c0 5-10 7-10 9s10 4 10 9" />
             </motion.svg>
           ) : (
-            <motion.svg viewBox="0 0 24 24" className="mx-auto h-16 w-16" fill="none" stroke="#e10600" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
+            <motion.svg viewBox="0 0 24 24" className="mx-auto h-16 w-16" fill="none" stroke="#ff2d8a" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
               initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 220, damping: 14 }}>
               <circle cx="12" cy="12" r="9" />
               <path d="M8 12.5l2.5 2.5L16 9.5" />
@@ -154,7 +154,7 @@ export default function TicketView({ data }: { data: TicketData }) {
         style={{ transformPerspective: 1200 }}
         className="relative w-full max-w-[380px]"
       >
-        <div ref={ticketRef} className="relative overflow-hidden rounded-[26px] bg-[#0b0b0b] text-white shadow-[0_40px_120px_-30px_rgba(225,6,0,.7)]">
+        <div ref={ticketRef} className="relative overflow-hidden rounded-[26px] bg-[#0b0b0b] text-white shadow-[0_40px_120px_-30px_rgba(255,45,138,.7)]">
           {/* shine sweep */}
           <motion.span
             aria-hidden
@@ -164,11 +164,11 @@ export default function TicketView({ data }: { data: TicketData }) {
             transition={{ duration: 1.4, delay: 1, ease: "easeInOut" }}
           />
           {/* header */}
-          <div className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,#9b0c05,#2a0201_60%,#0b0b0b)] px-6 pb-6 pt-7 text-center">
-            <p className="font-mono text-[9px] uppercase tracking-[0.35em] text-white/60">TribeWave Records × Motion Boys Squad</p>
-            <p className="mt-2 font-graffiti text-[56px] leading-[0.85] text-bone [text-shadow:0_4px_0_#7a0300]">KRAZY</p>
-            <p className="font-graffiti text-[56px] leading-[0.85] text-blood [text-shadow:0_0_24px_rgba(225,6,0,.7)]">HOURS</p>
-            <p className="mt-2 font-display text-sm uppercase tracking-[0.35em]">Apartment Party</p>
+          <div className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,#9b0c5c,#2a0218_60%,#0b0b0b)] px-6 pb-6 pt-7 text-center">
+            <p className="font-mono text-[9px] uppercase tracking-[0.35em] text-white/60">TribeWave Records presents</p>
+            <p className="mt-2 font-graffiti text-[56px] leading-[0.85] text-blood [text-shadow:0_0_24px_rgba(255,45,138,.6)]">VIBE OUT</p>
+            <p className="font-graffiti text-[56px] leading-[0.85] text-blood [text-shadow:0_0_24px_rgba(255,45,138,.7)]">PARTY</p>
+            <p className="mt-2 font-display text-sm uppercase tracking-[0.35em]">10PM till dawn</p>
           </div>
 
           <div className="grid grid-cols-2 gap-x-4 gap-y-4 px-6 pt-6">
@@ -210,7 +210,7 @@ export default function TicketView({ data }: { data: TicketData }) {
             </div>
           </div>
           <div className="border-t border-white/10 bg-black/40 px-6 py-3 text-center font-mono text-[9px] uppercase leading-relaxed tracking-[0.2em] text-white/45">
-            Road 13, Block 13, Diamond Estate, Isheri · Opp. Jendol Supermarket
+            De&apos;Heavens Hotel Suit Club · Home Foundation B/Stop, Isheri Road
           </div>
         </div>
       </motion.div>

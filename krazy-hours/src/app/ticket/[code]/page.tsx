@@ -5,7 +5,7 @@ import { getBookingByToken } from "@/lib/access";
 import TicketView, { type TicketData } from "@/components/ticket/TicketView";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Your ticket — KRAZY HOURS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Your ticket — VIBE OUT PARTY", robots: { index: false, follow: false } };
 
 export default async function TicketPage({
   params,
@@ -19,7 +19,7 @@ export default async function TicketPage({
   const bookingCode = decodeURIComponent(code).toUpperCase();
 
   let data: TicketData | null = null;
-  if (/^KH-[A-Z0-9]{6}$/.test(bookingCode) && k && /^[a-f0-9]{48}$/.test(k)) {
+  if (/^(KH|VO)-[A-Z0-9]{6}$/.test(bookingCode) && k && /^[a-f0-9]{48}$/.test(k)) {
     const b = await getBookingByToken(bookingCode, k);
     if (b) {
       const confirmed = b.status === "confirmed";

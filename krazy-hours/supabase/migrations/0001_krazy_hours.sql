@@ -1,5 +1,5 @@
 -- ============================================================================
--- KRAZY HOURS — database schema
+-- VIBE OUT PARTY (TribeWave Records) — database schema
 -- Run this once in Supabase → SQL Editor (or `supabase db push`).
 --
 -- Flow:  REGISTER (status 'registered', holds a spot)
@@ -43,8 +43,9 @@ create table if not exists public.ticket_categories (
 );
 
 insert into public.ticket_categories (slug, name, price, description, sort_order) values
-  ('girls', 'Girls', 3000, 'Entry for one lady', 1),
-  ('boys',  'Boys',  4000, 'Entry for one guy',  2)
+  ('early-bird', 'Early Bird', 3000, 'Limited early price', 1),
+  ('regular',    'Regular',    4000, 'Standard entry',      2),
+  ('vip',        'VIP',        8000, 'VIP experience',      3)
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------------------------
@@ -56,7 +57,7 @@ exception when duplicate_object then null; end $$;
 
 create table if not exists public.bookings (
   id                uuid primary key default gen_random_uuid(),
-  booking_code      text not null unique,                 -- shown to the guest, e.g. KH-7F3K9Q
+  booking_code      text not null unique,                 -- shown to the guest, e.g. VO-7F3K9Q
   access_token      text not null unique,                 -- secret for the guest's private link
   checkin_code      text not null unique,                 -- secret encoded in the QR code
   category_id       uuid not null references public.ticket_categories(id),
@@ -201,7 +202,7 @@ begin
     category_id, category_name, unit_price, quantity, amount,
     full_name, phone, email, status
   ) values (
-    'KH-' || public.kh_random_code(6),
+    'VO-' || public.kh_random_code(6),
     encode(gen_random_bytes(24), 'hex'),
     public.kh_random_code(10),
     cat.id, cat.name, cat.price, 1, cat.price,
@@ -328,6 +329,13 @@ begin
   where id = 1 returning * into s;
   return s;
 end $$;
+
+-- Hosted projects don't always grant new objects to service_role automatically,
+-- so grant the server key explicit access (anon/authenticated stay locked out).
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
 
 revoke execute on function public.kh_register(uuid, text, text, text) from public, anon, authenticated;
 revoke execute on function public.kh_submit_payment(uuid, text, text, text) from public, anon, authenticated;

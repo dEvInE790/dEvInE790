@@ -53,8 +53,9 @@ export async function loadOverview() {
       confirmed: count("confirmed"),
       revenueConfirmed: money("confirmed"),
       checkedIn: list.filter((b) => b.status === "confirmed" && !!b.checked_in_at).length,
-      girls: list.filter((b) => b.status !== "cancelled" && b.category_name.toLowerCase() === "girls").length,
-      boys: list.filter((b) => b.status !== "cancelled" && b.category_name.toLowerCase() === "boys").length,
+      byCategory: list
+        .filter((b) => b.status !== "cancelled")
+        .reduce<Record<string, number>>((m, b) => ((m[b.category_name] = (m[b.category_name] ?? 0) + 1), m), {}),
     },
   };
 }

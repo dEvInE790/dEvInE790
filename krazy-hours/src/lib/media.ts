@@ -5,9 +5,11 @@
 export const MEDIA: {
   heroImage: string | null;
   expect: Record<"drinks" | "music" | "games" | "performances" | "more", string | null>;
-  sponsors: { tribewave: string | null; motionboys: string | null };
+  flyer: string | null;
+  sponsors: { tribewave: string | null };
 } = {
-  heroImage: null, // e.g. "/media/hero.jpg"
+  heroImage: "/media/hero.jpg", // crowd photo from the official flyer
   expect: { drinks: null, music: null, games: null, performances: null, more: null },
-  sponsors: { tribewave: null, motionboys: null }, // e.g. "/sponsors/tribewave.png"
+  flyer: "/media/flyer.jpg",
+  sponsors: { tribewave: null }, // e.g. "/sponsors/tribewave.png"
 };

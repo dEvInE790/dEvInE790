@@ -11,20 +11,30 @@ const ease = [0.16, 1, 0.3, 1] as const;
 // Fixed (not random) per-letter offsets so SSR and client match.
 const SPIN = [-14, 9, -6, 12, -10, 7, -12, 5, -8, 11];
 
+/** The flyer's "O": a ring with a star inside. */
+function StarO() {
+  return (
+    <svg viewBox="0 0 100 100" className="inline-block h-[0.74em] w-[0.74em] align-[-0.02em]" aria-hidden>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" strokeWidth="15" />
+      <path d="M50 22l7.9 17.6 19.2 1.9-14.5 12.9 4.2 18.9L50 63.4 33.2 73.3l4.2-18.9L22.9 41.5l19.2-1.9z" fill="none" stroke="currentColor" strokeWidth="7" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function GraffitiWord({ word, start, className, glitch }: { word: string; start: number; className: string; glitch: boolean }) {
   return (
-    <span className={`glitch flex justify-center ${glitch ? "is-glitching" : ""} ${className}`} data-text={word} aria-hidden>
+    <span className={`glitch flex items-end justify-center ${glitch ? "is-glitching" : ""} ${className}`} data-text={word.replace("*", "O")} aria-hidden>
       {word.split("").map((ch, i) => {
         const k = start + i;
         return (
           <motion.span
             key={i}
-            className="inline-block will-change-transform"
+            className={`inline-block will-change-transform ${ch === " " ? "w-[0.28em]" : ""}`}
             initial={{ opacity: 0, y: "-60%", scale: 1.8, rotate: SPIN[k % SPIN.length], filter: "blur(14px)" }}
-            animate={{ opacity: 1, y: "0%", scale: 1, rotate: SPIN[k % SPIN.length] / 6, filter: "blur(0px)" }}
+            animate={{ opacity: 1, y: "0%", scale: 1, rotate: SPIN[k % SPIN.length] / 8, filter: "blur(0px)" }}
             transition={{ duration: 0.75, ease, delay: 0.25 + k * 0.07 }}
           >
-            {ch}
+            {ch === "*" ? <StarO /> : ch}
           </motion.span>
         );
       })}
@@ -66,84 +76,45 @@ export default function Hero() {
         style={{ y: titleY, opacity: titleOpacity, scale: titleScale }}
       >
         <motion.p
-          className="mb-4 font-mono text-[10px] uppercase tracking-[0.35em] text-white/70 sm:text-xs"
+          className="mb-3 font-mono text-[10px] uppercase tracking-[0.45em] text-white/80 sm:text-xs"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1 }}
         >
-          TribeWave Records <span className="text-blood">×</span> Motion Boys Squad present
+          {EVENT.presenter} presents
         </motion.p>
 
-        <h1 className="relative select-none" aria-label="Krazy Hours">
-          {/* red light bursts behind the type */}
+        <h1 className="relative select-none" aria-label="Vibe Out Party">
+          {/* pink light bursts behind the type */}
           <motion.span
             aria-hidden
-            className="absolute left-1/2 top-1/2 -z-10 h-[140%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(225,6,0,.65),transparent)] blur-2xl"
+            className="absolute left-1/2 top-1/2 -z-10 h-[140%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,45,138,.55),transparent)] blur-2xl"
             initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: [0, 1, 0.45, 0.8, 0.5], scale: [0.4, 1.15, 1, 1.05, 1] }}
             transition={{ duration: 1.6, delay: 0.5, times: [0, 0.25, 0.5, 0.75, 1] }}
           />
-          <span className="block font-graffiti leading-[0.82]">
-            <GraffitiWord
-              word="KRAZY"
-              start={0}
-              glitch={glitch}
-              className="text-[clamp(4.6rem,22vw,13.5rem)] text-bone [text-shadow:0_0_2px_#fff,0_6px_0_#7a0300,0_0_40px_rgba(225,6,0,.6)]"
-            />
-            <GraffitiWord word="HOURS" start={5} glitch={glitch} className="spray-text -mt-[0.06em] text-[clamp(4.6rem,22vw,13.5rem)]" />
+          <span className="block font-graffiti leading-[0.86]">
+            <GraffitiWord word="VIBE *UT" start={0} glitch={glitch} className="spray-text text-[clamp(3.7rem,17vw,11.5rem)]" />
+            <GraffitiWord word="PARTY" start={8} glitch={glitch} className="spray-text text-[clamp(3.7rem,17vw,11.5rem)]" />
           </span>
-          {/* paint drip underline */}
-          <motion.svg
-            aria-hidden
-            viewBox="0 0 400 30"
-            className="mx-auto -mt-2 h-5 w-[70%] text-blood sm:h-7"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.1 }}
-          >
-            <motion.path
-              d="M5 12 C 80 4, 160 20, 240 9 S 360 6, 395 14"
-              stroke="currentColor"
-              strokeWidth="7"
-              strokeLinecap="round"
-              fill="none"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.9, delay: 1.1, ease }}
-            />
-            {[60, 150, 290, 350].map((x, i) => (
-              <motion.line
-                key={x}
-                x1={x}
-                x2={x}
-                y1={12}
-                stroke="currentColor"
-                strokeWidth="4"
-                strokeLinecap="round"
-                initial={{ y2: 12 }}
-                animate={{ y2: 18 + (i % 2) * 8 }}
-                transition={{ duration: 1.4, delay: 1.7 + i * 0.15, ease: "easeIn" }}
-              />
-            ))}
-          </motion.svg>
         </h1>
 
         <motion.p
-          className="mt-3 font-display text-2xl uppercase tracking-[0.25em] text-white sm:text-4xl"
-          initial={{ opacity: 0, letterSpacing: "0.6em" }}
-          animate={{ opacity: 1, letterSpacing: "0.25em" }}
+          className="mt-4 font-type text-2xl uppercase tracking-[0.12em] text-white sm:text-4xl"
+          initial={{ opacity: 0, letterSpacing: "0.5em" }}
+          animate={{ opacity: 1, letterSpacing: "0.12em" }}
           transition={{ duration: 1.2, delay: 1.0, ease }}
         >
-          {EVENT.type}
+          10PM <span className="text-blood">Till</span> Dawn
         </motion.p>
 
         <motion.div
-          className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-display text-lg uppercase tracking-wider sm:text-2xl"
+          className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-display text-lg uppercase tracking-wider sm:text-2xl"
           initial="hidden"
           animate="show"
           variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12, delayChildren: 1.25 } } }}
         >
-          {[EVENT.dateLabel, "•", EVENT.timeLabel].map((t, i) => (
+          {[EVENT.dayLabel, "•", EVENT.dateLabel].map((t, i) => (
             <motion.span
               key={i}
               className={t === "•" ? "text-blood" : "text-white/90"}
@@ -154,13 +125,22 @@ export default function Hero() {
           ))}
         </motion.div>
 
+        <motion.p
+          className="mt-2 font-type text-sm uppercase tracking-wide text-white/75 sm:text-base"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 1.45 }}
+        >
+          {EVENT.venue} · {EVENT.area}
+        </motion.p>
+
         <motion.div
           className="mt-5 animate-pulse-red rounded-md border border-blood bg-blood/15 px-4 py-2 font-display text-sm uppercase tracking-[0.25em] text-white sm:text-base"
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 1.5, ease }}
         >
-          ⚠ Only {capacity} people allowed
+          ⚠ Only {capacity} online spots
         </motion.div>
 
         <motion.div

@@ -47,8 +47,8 @@ export default function Preloader() {
           transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
           aria-hidden
         >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(225,6,0,.25),transparent_60%)]" />
-          <p className="relative font-graffiti text-4xl text-blood animate-flicker sm:text-7xl">KRAZY HOURS</p>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(255,45,138,.25),transparent_60%)]" />
+          <p className="relative font-graffiti text-4xl text-blood animate-flicker sm:text-7xl">VIBE OUT PARTY</p>
           <div className="relative mt-6 h-[3px] w-48 overflow-hidden rounded bg-white/10">
             <div className="h-full bg-blood shadow-glow" style={{ width: `${n}%` }} />
           </div>

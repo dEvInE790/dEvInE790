@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --red: #e10600;
-  --red-hot: #ff2a1f;
+  --red: #ff2d8a;
+  --red-hot: #ff5aa8;
   --ink: #050505;
   color-scheme: dark;
 }
@@ -97,9 +97,9 @@ body {
 .spray-text {
   color: var(--red);
   text-shadow:
-    0 0 1px rgba(255, 60, 40, 0.9),
-    0 0 18px rgba(225, 6, 0, 0.55),
-    0 0 48px rgba(225, 6, 0, 0.35);
+    0 0 1px rgba(255, 90, 170, 0.9),
+    0 0 18px rgba(255, 45, 138, 0.55),
+    0 0 48px rgba(255, 45, 138, 0.35);
 }
 .stroke-text {
   color: transparent;
@@ -121,7 +121,7 @@ body {
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: conic-gradient(from var(--angle, 0deg), transparent 0 60%, var(--red) 75%, #ff8a80 80%, transparent 90%);
+  background: conic-gradient(from var(--angle, 0deg), transparent 0 60%, var(--red) 75%, #ff9ccc 80%, transparent 90%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -157,9 +157,9 @@ body {
 .btn-red {
   background: var(--red);
   color: #fff;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 10px 30px -8px rgba(225, 6, 0, 0.7);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 10px 30px -8px rgba(255, 45, 138, 0.7);
 }
-.btn-red:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.15) inset, 0 0 36px rgba(225, 6, 0, 0.75); }
+.btn-red:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.15) inset, 0 0 36px rgba(255, 45, 138, 0.75); }
 .btn-red::after {
   content: "";
   position: absolute;
@@ -177,7 +177,7 @@ body {
   background: rgba(10, 10, 10, 0.35);
   backdrop-filter: blur(6px);
 }
-.btn-ghost:hover { border-color: var(--red); color: #fff; background: rgba(225, 6, 0, 0.12); }
+.btn-ghost:hover { border-color: var(--red); color: #fff; background: rgba(255, 45, 138, 0.12); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
 /* ------------------------------------------------------------ crowd anims */
@@ -208,8 +208,8 @@ body {
   100% { transform: translate3d(-10%, 0, 0) scale(1); }
 }
 @keyframes pulse-red {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 6, 0, 0.55); }
-  50% { box-shadow: 0 0 0 10px rgba(225, 6, 0, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 45, 138, 0.55); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 45, 138, 0); }
 }
 @keyframes flicker {
   0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
@@ -260,8 +260,8 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; marg
 .field:focus {
   outline: none;
   border-color: var(--red);
-  background: rgba(225, 6, 0, 0.06);
-  box-shadow: 0 0 0 4px rgba(225, 6, 0, 0.15);
+  background: rgba(255, 45, 138, 0.06);
+  box-shadow: 0 0 0 4px rgba(255, 45, 138, 0.15);
 }
 .field[aria-invalid="true"] { border-color: #ff5a4f; }
 

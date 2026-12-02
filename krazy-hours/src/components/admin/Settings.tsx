@@ -25,7 +25,7 @@ function CategoryRow({ c, onSaved, notify }: { c: Category; onSaved: () => void;
       <input className="field !min-h-[42px] !py-2" type="number" min={0} value={v.price} onChange={(e) => setV({ ...v, price: Number(e.target.value) })} aria-label="Price in Naira" />
       <input className="field !min-h-[42px] !py-2" value={v.description} placeholder="Description" onChange={(e) => setV({ ...v, description: e.target.value })} aria-label="Description" />
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} className="h-5 w-5 accent-[#e10600]" /> On sale
+        <input type="checkbox" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} className="h-5 w-5 accent-[#ff2d8a]" /> On sale
       </label>
       <button className="rounded-full bg-blood px-4 py-2 text-sm font-semibold disabled:opacity-40" disabled={!dirty || saving} onClick={save}>
         {saving ? "…" : "Save"}
@@ -97,7 +97,7 @@ export default function Settings({ data, onSaved, notify }: { data: Overview; on
             <input className="field" type="number" min={0} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: Number(e.target.value) })} />
           </L>
           <label className="flex items-center gap-3 text-sm">
-            <input type="checkbox" className="h-5 w-5 accent-[#e10600]" checked={form.bookings_open} onChange={(e) => setForm({ ...form, bookings_open: e.target.checked })} />
+            <input type="checkbox" className="h-5 w-5 accent-[#ff2d8a]" checked={form.bookings_open} onChange={(e) => setForm({ ...form, bookings_open: e.target.checked })} />
             Registration open (untick to pause sign-ups)
           </label>
         </section>

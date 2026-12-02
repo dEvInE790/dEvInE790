@@ -8,7 +8,7 @@ const links = [
   { href: "#expect", label: "What to expect" },
   { href: "#register", label: "Register" },
   { href: "#payment", label: "Pay" },
-  { href: "#sponsors", label: "Sponsors" },
+  { href: "#stage", label: "Stage access" },
 ];
 
 export default function Nav() {
@@ -40,9 +40,9 @@ export default function Nav() {
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       >
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6" aria-label="Main">
-          <a href="#top" className="group flex items-center gap-2" aria-label="Krazy Hours home">
-            <span className="font-graffiti text-2xl text-blood transition-transform group-hover:-rotate-6">KH</span>
-            <span className="hidden font-display text-sm uppercase tracking-[0.3em] text-white/80 sm:inline">Krazy Hours</span>
+          <a href="#top" className="group flex items-center gap-2" aria-label="Vibe Out Party home">
+            <span className="font-graffiti text-2xl text-blood transition-transform group-hover:-rotate-6">VO</span>
+            <span className="hidden font-display text-sm uppercase tracking-[0.3em] text-white/80 sm:inline">Vibe Out Party</span>
           </a>
           <ul className="hidden items-center gap-8 md:flex">
             {links.map((l) => (
@@ -89,7 +89,7 @@ export default function Nav() {
             exit={{ clipPath: "circle(0% at 100% 0%)" }}
             transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
           >
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(225,6,0,.3),transparent_55%)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(255,45,138,.3),transparent_55%)]" />
             <motion.ul
               className="relative space-y-2"
               initial="hidden"
@@ -117,7 +117,7 @@ export default function Nav() {
                 Register now
               </a>
               <p className="text-center font-mono text-[10px] uppercase tracking-[0.3em] text-white/40">
-                Dec 17 · 4PM–10PM · Isheri
+                Wed Dec 16 · 10PM till dawn · Isheri Rd
               </p>
             </motion.div>
           </motion.div>

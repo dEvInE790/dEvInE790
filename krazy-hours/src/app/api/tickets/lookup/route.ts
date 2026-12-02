@@ -6,7 +6,7 @@ import { normalisePhone } from "@/lib/validation";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  code: z.string().trim().toUpperCase().regex(/^KH-[A-Z0-9]{6}$/, "Booking ID looks like KH-XXXXXX"),
+  code: z.string().trim().toUpperCase().regex(/^(KH|VO)-[A-Z0-9]{6}$/, "Booking ID looks like VO-XXXXXX"),
   contact: z.string().trim().min(5).max(120),
 });
 

@@ -32,14 +32,14 @@ const phone = z
   });
 
 export const registerSchema = z.object({
-  categoryId: z.uuid({ message: "Choose Girls or Boys" }),
+  categoryId: z.uuid({ message: "Choose a ticket type" }),
   fullName,
   phone,
   email: z.string().trim().toLowerCase().pipe(z.email({ message: "Enter a valid email" }).max(120)),
 });
 
 export const accessSchema = z.object({
-  code: z.string().trim().toUpperCase().regex(/^KH-[A-Z0-9]{6}$/, "Booking ID looks like KH-XXXXXX"),
+  code: z.string().trim().toUpperCase().regex(/^(KH|VO)-[A-Z0-9]{6}$/, "Booking ID looks like VO-XXXXXX"),
   k: z.string().regex(/^[a-f0-9]{48}$/, "Invalid link"),
 });
 

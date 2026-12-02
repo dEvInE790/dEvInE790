@@ -24,11 +24,11 @@ export default async function Home() {
       <main>
         <Hero />
         <EventInfo />
-        <ScrollMarquee rows={["Krazy Hours", "Dec 17 · Only 35"]} />
+        <ScrollMarquee rows={["Vibe Out Party", "10PM Till Dawn"]} />
         <Expect />
         <Register />
         <Payment />
-        <ScrollMarquee rows={["TribeWave Records", "Motion Boys Squad"]} />
+        <ScrollMarquee rows={["TribeWave Records", "Wed · Dec 16"]} />
         <Sponsors />
       </main>
       <Footer />

@@ -29,7 +29,7 @@ export default function LoginForm({ denied }: { denied: boolean }) {
   return (
     <main className="flex min-h-[100svh] items-center justify-center px-4">
       <form onSubmit={submit} className="border-anim w-full max-w-sm rounded-[28px] bg-ink-800 p-7">
-        <p className="font-graffiti text-3xl text-blood">KRAZY HOURS</p>
+        <p className="font-graffiti text-3xl text-blood">VIBE OUT PARTY</p>
         <h1 className="mt-3 font-display text-3xl uppercase">Organiser login</h1>
         <p className="mt-1 text-sm text-white/50">Restricted area. Activity is logged.</p>
         <div className="mt-6 space-y-3">

@@ -10,8 +10,8 @@ function Drinks() {
   return (
     <svg viewBox="0 0 120 120" className="h-full w-full" aria-hidden>
       <path d="M30 30 h60 l-26 38 v22 h14 v6 H42 v-6 h14 V68 Z" fill="none" stroke="#f4efe9" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M38 38 h44 l-22 26 Z" fill="#e10600" opacity=".9" />
-      <circle cx="84" cy="26" r="7" fill="none" stroke="#e10600" strokeWidth="3" />
+      <path d="M38 38 h44 l-22 26 Z" fill="#ff2d8a" opacity=".9" />
+      <circle cx="84" cy="26" r="7" fill="none" stroke="#ff2d8a" strokeWidth="3" />
       <line x1="60" y1="50" x2="92" y2="16" stroke="#f4efe9" strokeWidth="2.5" strokeLinecap="round" />
       {[0, 1, 2, 3].map((i) => (
         <circle key={i} cx={52 + i * 6} cy={56} r={1.8 + (i % 2)} fill="#fff" style={{ animation: `rise ${1.8 + i * 0.3}s ease-in ${i * 0.4}s infinite`, transformBox: "fill-box" }} />
@@ -25,7 +25,7 @@ function Music() {
       {[0.5, 0.9, 0.65, 1, 0.75, 0.55, 0.85].map((h, i) => (
         <span
           key={i}
-          className="w-[7%] origin-bottom rounded-full bg-gradient-to-t from-blood-700 via-blood to-[#ff8a80]"
+          className="w-[7%] origin-bottom rounded-full bg-gradient-to-t from-blood-700 via-blood to-[#ff9ccc]"
           style={{ height: `${h * 70}%`, animation: `eq ${0.7 + (i % 3) * 0.2}s ease-in-out ${i * 0.09}s infinite` }}
         />
       ))}
@@ -37,11 +37,11 @@ function Games() {
     <svg viewBox="0 0 120 120" className="h-full w-full" aria-hidden>
       <g style={{ transformOrigin: "45px 62px", animation: "wave-l 2.4s ease-in-out infinite" }}>
         <rect x="22" y="38" width="44" height="60" rx="6" fill="#f4efe9" transform="rotate(-14 44 68)" />
-        <text x="30" y="62" fontSize="16" fill="#e10600" fontFamily="var(--font-display)" transform="rotate(-14 44 68)">A</text>
-        <path d="M44 74 l6 8 -6 8 -6 -8z" fill="#e10600" transform="rotate(-14 44 68)" />
+        <text x="30" y="62" fontSize="16" fill="#ff2d8a" fontFamily="var(--font-display)" transform="rotate(-14 44 68)">A</text>
+        <path d="M44 74 l6 8 -6 8 -6 -8z" fill="#ff2d8a" transform="rotate(-14 44 68)" />
       </g>
       <g style={{ transformOrigin: "84px 66px", animation: "spin-slow 6s linear infinite" }}>
-        <rect x="64" y="46" width="40" height="40" rx="8" fill="#e10600" />
+        <rect x="64" y="46" width="40" height="40" rx="8" fill="#ff2d8a" />
         {[[74, 56], [94, 56], [84, 66], [74, 76], [94, 76]].map(([x, y], i) => (
           <circle key={i} cx={x} cy={y} r="3.6" fill="#050505" />
         ))}
@@ -54,8 +54,8 @@ function Performances() {
     <svg viewBox="0 0 120 120" className="h-full w-full" aria-hidden>
       <defs>
         <linearGradient id="spot" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ff3b30" stopOpacity=".8" />
-          <stop offset="1" stopColor="#ff3b30" stopOpacity="0" />
+          <stop offset="0" stopColor="#ff5aa8" stopOpacity=".8" />
+          <stop offset="1" stopColor="#ff5aa8" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d="M60 0 L96 120 H24 Z" fill="url(#spot)" style={{ transformOrigin: "60px 0", animation: "beam 4s ease-in-out infinite" }} />
@@ -64,7 +64,7 @@ function Performances() {
       <line x1="60" y1="68" x2="60" y2="96" stroke="#f4efe9" strokeWidth="3" />
       <line x1="46" y1="96" x2="74" y2="96" stroke="#f4efe9" strokeWidth="3" strokeLinecap="round" />
       {[38, 82].map((x, i) => (
-        <path key={x} d={`M${x} ${40 + i * 6} q ${i ? 6 : -6} 8 0 16`} fill="none" stroke="#e10600" strokeWidth="2.5" strokeLinecap="round" className="animate-flicker" />
+        <path key={x} d={`M${x} ${40 + i * 6} q ${i ? 6 : -6} 8 0 16`} fill="none" stroke="#ff2d8a" strokeWidth="2.5" strokeLinecap="round" className="animate-flicker" />
       ))}
     </svg>
   );
@@ -78,7 +78,7 @@ function More() {
         <path
           key={i}
           d={`M${x} ${y - r} L${x + r * 0.28} ${y - r * 0.28} L${x + r} ${y} L${x + r * 0.28} ${y + r * 0.28} L${x} ${y + r} L${x - r * 0.28} ${y + r * 0.28} L${x - r} ${y} L${x - r * 0.28} ${y - r * 0.28} Z`}
-          fill={i === 0 ? "#e10600" : "#f4efe9"}
+          fill={i === 0 ? "#ff2d8a" : "#f4efe9"}
           style={{ transformOrigin: `${x}px ${y}px`, animation: `pulse-star 2.2s ease-in-out ${d}s infinite` }}
         />
       ))}
@@ -88,7 +88,7 @@ function More() {
 }
 
 const items = [
-  { key: "drinks", title: "Drinks", copy: "Cold bottles, mixes and shots flowing all day into the night.", Art: Drinks },
+  { key: "drinks", title: "Drinks", copy: "Cold bottles, mixes and shots flowing till dawn.", Art: Drinks },
   { key: "music", title: "Music", copy: "Afrobeats, amapiano & street anthems — loud.", Art: Music },
   { key: "games", title: "Games", copy: "Cards, dares and party games that get krazy.", Art: Games },
   { key: "performances", title: "Performances", copy: "Live sets and surprise acts from the squad.", Art: Performances },
@@ -124,7 +124,7 @@ export default function Expect() {
                   i === 4 ? "col-span-2 lg:col-span-1" : ""
                 }`}
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[radial-gradient(circle_at_50%_70%,rgba(225,6,0,.35),transparent_65%)] lg:aspect-square">
+                <div className="relative aspect-[4/3] overflow-hidden bg-[radial-gradient(circle_at_50%_70%,rgba(255,45,138,.35),transparent_65%)] lg:aspect-square">
                   {img ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-700 group-hover:scale-110" loading="lazy" />

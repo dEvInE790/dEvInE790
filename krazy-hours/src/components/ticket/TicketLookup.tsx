@@ -43,14 +43,14 @@ export default function TicketLookup() {
 
   return (
     <main className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-4 py-20">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(225,6,0,.25),transparent)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(255,45,138,.25),transparent)]" />
       <motion.div
         className="border-anim relative w-full max-w-md rounded-[28px] bg-ink-800/90 p-6 sm:p-8"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       >
-        <Link href="/" className="font-graffiti text-3xl text-blood">KRAZY HOURS</Link>
+        <Link href="/" className="font-graffiti text-3xl text-blood">VIBE OUT PARTY</Link>
         <h1 className="mt-4 font-display text-4xl uppercase">Find my ticket</h1>
         <p className="mt-1 text-sm text-white/55">Enter the Booking ID you got when you registered, plus the email or phone you used.</p>
 
@@ -66,7 +66,7 @@ export default function TicketLookup() {
         <form onSubmit={submit} className="mt-6 space-y-4">
           <label className="block">
             <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.2em] text-white/60">Booking ID</span>
-            <input className="field font-mono uppercase" placeholder="KH-XXXXXX" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={9} autoCapitalize="characters" />
+            <input className="field font-mono uppercase" placeholder="VO-XXXXXX" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={9} autoCapitalize="characters" />
           </label>
           <label className="block">
             <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.2em] text-white/60">Email or phone</span>

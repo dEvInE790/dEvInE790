@@ -46,8 +46,7 @@ export type Overview = {
     confirmed: number;
     revenueConfirmed: number;
     checkedIn: number;
-    girls: number;
-    boys: number;
+    byCategory: Record<string, number>;
   };
 };
 
@@ -227,7 +226,7 @@ export default function Dashboard({ initial, adminEmail }: { initial: Overview; 
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-graffiti text-3xl text-blood">KRAZY HOURS</p>
+          <p className="font-graffiti text-3xl text-blood">VIBE OUT PARTY</p>
           <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/45">Organiser dashboard · {adminEmail}</p>
         </div>
         <div className="flex gap-2">
@@ -253,7 +252,7 @@ export default function Dashboard({ initial, adminEmail }: { initial: Overview; 
           {tab === "Overview" && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Stat label="Registered" value={`${st.registered} / ${st.capacity}`} sub={`${st.remaining} spots left · ${st.girls} girls · ${st.boys} boys`} accent />
+                <Stat label="Registered" value={`${st.registered} / ${st.capacity}`} sub={`${st.remaining} spots left${Object.entries(st.byCategory).map(([k, v]) => ` · ${v} ${k}`).join("")}`} accent />
                 <Stat label="Not paid yet" value={`${st.awaitingPayment}`} sub="Registered, no receipt" />
                 <Stat label="Payments to verify" value={`${st.pendingCount}`} sub={`${naira(st.revenuePending)} to check in PalmPay`} />
                 <Stat label="Confirmed tickets" value={`${st.confirmed}`} sub={`${naira(st.revenueConfirmed)} verified · ${st.checkedIn} checked in`} />

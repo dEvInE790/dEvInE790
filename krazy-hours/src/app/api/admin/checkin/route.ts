@@ -8,7 +8,7 @@ import { BOOKING_COLUMNS } from "@/lib/admin-data";
 export const dynamic = "force-dynamic";
 
 /**
- * Door check-in. Accepts the raw QR payload ("KH1|KH-XXXXXX|CHECKINCODE"),
+ * Door check-in. Accepts the raw QR payload ("KH1|VO-XXXXXX|CHECKINCODE"),
  * the check-in code alone, or a booking ID. Looking up only — the door staff
  * then confirms with action "commit".
  */
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const db = supabaseAdmin();
   let query = db.from("bookings").select(BOOKING_COLUMNS);
   if (parts.length === 3 && parts[0] === "KH1") query = query.eq("booking_code", parts[1]).eq("checkin_code", parts[2]);
-  else if (/^KH-[A-Z0-9]{6}$/.test(raw)) query = query.eq("booking_code", raw);
+  else if (/^(KH|VO)-[A-Z0-9]{6}$/.test(raw)) query = query.eq("booking_code", raw);
   else query = query.eq("checkin_code", raw.replace(/[^A-Z0-9]/g, ""));
 
   const { data: b } = await query.maybeSingle();

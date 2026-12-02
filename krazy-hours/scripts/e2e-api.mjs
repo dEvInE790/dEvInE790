@@ -16,7 +16,7 @@ const s0 = await status();
 const cat = (slug) => s0.categories.find((c) => c.slug === slug)?.id;
 
 async function register(over = {}) {
-  const body = { categoryId: cat("girls"), fullName: "Test Guest", phone: phone(), email: `g${Date.now()}${randomBytes(3).toString("hex")}@example.com`, ...over };
+  const body = { categoryId: cat("early-bird"), fullName: "Test Guest", phone: phone(), email: `g${Date.now()}${randomBytes(3).toString("hex")}@example.com`, ...over };
   const r = await fetch(`${BASE}/api/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   return { r, d: await r.json(), body };
 }
@@ -31,10 +31,10 @@ async function pay(reg, over = {}, file = png(), type = "image/png") {
 
 ok(s0.account_name === "Awal Ayomide Balogun" && s0.account_number === "8141276327", "status exposes PalmPay details");
 ok(s0.capacity === 35, "registration limit is 35", String(s0.capacity));
-ok(s0.categories.some((c) => c.name === "Girls" && c.price === 3000) && s0.categories.some((c) => c.name === "Boys" && c.price === 4000), "prices Girls ₦3,000 / Boys ₦4,000");
+ok(["Early Bird:3000", "Regular:4000", "VIP:8000"].every((x) => s0.categories.some((c) => `${c.name}:${c.price}` === x)), "prices Early Bird ₦3,000 / Regular ₦4,000 / VIP ₦8,000");
 
 // register
-let { r, d } = await register({ categoryId: cat("boys"), amount: 1 });
+let { r, d } = await register({ categoryId: cat("regular"), amount: 1 });
 ok(r.status === 201 && d.status === "registered" && d.amount === 4000, "registration saved as REGISTERED with server-side price", `${r.status} ${d.status} ${d.amount}`);
 const first = d;
 const st = await (await fetch(`${BASE}/api/registration?code=${first.bookingCode}&k=${first.k}`)).json();

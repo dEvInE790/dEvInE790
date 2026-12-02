@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { naira } from "@/lib/event";
+import { EVENT, naira } from "@/lib/event";
 import { useStatus } from "./useStatus";
 import { Eyebrow, SplitHeading } from "./Reveal";
 
@@ -61,7 +61,7 @@ export default function Register() {
     e.preventDefault();
     if (submitting) return;
     const er: Record<string, string> = {};
-    if (!categoryId) er.categoryId = "Choose Girls or Boys";
+    if (!categoryId) er.categoryId = "Choose a ticket type";
     if (form.fullName.trim().length < 2 || !/^[\p{L}][\p{L} .'-]+$/u.test(form.fullName.trim())) er.fullName = "Enter your full name";
     if (!validPhone(form.phone)) er.phone = "Enter a valid phone number, e.g. 0814 000 0000";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) er.email = "Enter a valid email address";
@@ -96,7 +96,7 @@ export default function Register() {
 
   return (
     <section id="register" className="relative scroll-mt-16 overflow-hidden px-4 py-24 sm:px-6 sm:py-32">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(225,6,0,.18),transparent)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(255,45,138,.18),transparent)]" />
       <div className="relative mx-auto max-w-3xl">
         <Eyebrow>Step 1 · Register</Eyebrow>
         <SplitHeading text="REGISTER YOUR SPOT" accent="SPOT" className="font-display text-5xl uppercase leading-[0.95] sm:text-7xl" />
@@ -136,7 +136,7 @@ export default function Register() {
                   <div className="relative mx-auto h-24 w-24">
                     <motion.span className="absolute inset-0 rounded-full border-2 border-blood" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: [0.4, 1.25, 1], opacity: 1 }} transition={{ duration: 0.7 }} />
                     <motion.span className="absolute inset-0 rounded-full border border-blood/40" animate={{ scale: [1, 1.6], opacity: [0.8, 0] }} transition={{ duration: 1.8, repeat: Infinity }} />
-                    <svg viewBox="0 0 24 24" className="absolute inset-[24%]" fill="none" stroke="#e10600" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg viewBox="0 0 24 24" className="absolute inset-[24%]" fill="none" stroke="#ff2d8a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, delay: 0.35 }} />
                     </svg>
                   </div>
@@ -168,8 +168,8 @@ export default function Register() {
                 </motion.div>
               ) : (
                 <motion.form key="form" onSubmit={submit} noValidate initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.5, ease }}>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/60">I&apos;m coming as</p>
-                  <div className="mt-2 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Ticket category">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/60">Ticket type</p>
+                  <div className={`mt-2 grid gap-3 ${categories.length >= 3 ? "sm:grid-cols-3" : "grid-cols-2"}`} role="radiogroup" aria-label="Ticket category">
                     {categories.map((c) => {
                       const active = c.id === categoryId;
                       return (
@@ -188,7 +188,7 @@ export default function Register() {
                             active ? "border-blood bg-blood/10 shadow-glow" : errors.categoryId ? "border-[#ff6b61]/60" : "border-white/10 bg-white/[0.03] hover:border-white/30"
                           }`}
                         >
-                          {active && <motion.span layoutId="cat-glow" className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(225,6,0,.35),transparent_60%)]" />}
+                          {active && <motion.span layoutId="cat-glow" className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(255,45,138,.35),transparent_60%)]" />}
                           <span className="relative flex items-start justify-between">
                             <span className="font-display text-2xl uppercase tracking-wide sm:text-3xl">{c.name}</span>
                             <span className={`mt-1 flex h-6 w-6 items-center justify-center rounded-full border-2 ${active ? "border-blood bg-blood" : "border-white/30"}`}>
@@ -199,13 +199,16 @@ export default function Register() {
                               )}
                             </span>
                           </span>
-                          <span className="relative mt-4 block font-display text-3xl text-blood sm:text-4xl">{naira(c.price)}</span>
+                          <span className="relative mt-2 block font-display text-3xl text-blood sm:mt-4 sm:text-4xl">{naira(c.price)}</span>
                           {c.description && <span className="relative text-xs text-white/45">{c.description}</span>}
                         </motion.button>
                       );
                     })}
                   </div>
                   {errors.categoryId && <span className="mt-1 block text-sm text-[#ff6b61]">{errors.categoryId}</span>}
+                  <p className="mt-3 rounded-xl border border-dashed border-white/15 px-4 py-2.5 text-sm text-white/55">
+                    <b className="text-white/80">At the gate: {naira(EVENT.gatePrice)}</b> — paid on the night, only if space remains. Register online to lock in a cheaper price.
+                  </p>
 
                   <div className="mt-6 space-y-4">
                     {(

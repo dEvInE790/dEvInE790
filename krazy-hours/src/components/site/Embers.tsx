@@ -37,8 +37,8 @@ export default function Embers({ density = 1 }: { density?: number }) {
         p.t += 0.02; p.y += p.vy; p.x += p.vx + Math.sin(p.t) * 0.12;
         if (p.y < -10) Object.assign(p, spawn(false));
         const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
-        g.addColorStop(0, `rgba(255,90,60,${p.a})`);
-        g.addColorStop(1, "rgba(225,6,0,0)");
+        g.addColorStop(0, `rgba(255,110,180,${p.a})`);
+        g.addColorStop(1, "rgba(255,45,138,0)");
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2); ctx.fill();
       }

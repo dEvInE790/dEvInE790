@@ -187,7 +187,7 @@ export default function Payment() {
                 <h3 className="font-display text-2xl uppercase">Find your registration</h3>
                 <p className="mt-1 text-sm text-white/50">Enter the Booking ID you got when you registered, plus your email or phone.</p>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  <input className="field font-mono uppercase" placeholder="KH-XXXXXX" value={lookup.code} onChange={(e) => setLookup({ ...lookup, code: e.target.value })} maxLength={9} required autoCapitalize="characters" aria-label="Booking ID" />
+                  <input className="field font-mono uppercase" placeholder="VO-XXXXXX" value={lookup.code} onChange={(e) => setLookup({ ...lookup, code: e.target.value })} maxLength={9} required autoCapitalize="characters" aria-label="Booking ID" />
                   <input className="field" placeholder="Email or phone" value={lookup.contact} onChange={(e) => setLookup({ ...lookup, contact: e.target.value })} maxLength={120} required aria-label="Email or phone" />
                 </div>
                 {lookupError && <p className="mt-3 rounded-xl bg-[#ff6b61]/10 p-3 text-sm text-[#ffb4ae]" role="alert">{lookupError}</p>}
@@ -226,7 +226,7 @@ export default function Payment() {
 
                 {status && (
                   <motion.div
-                    className="relative mx-auto mt-6 max-w-md overflow-hidden rounded-3xl bg-gradient-to-br from-[#1b1b1b] via-[#0e0e0e] to-[#2a0402] p-6 shadow-[0_30px_80px_-20px_rgba(225,6,0,.5)]"
+                    className="relative mx-auto mt-6 max-w-md overflow-hidden rounded-3xl bg-gradient-to-br from-[#1b1b1b] via-[#0e0e0e] to-[#2a0418] p-6 shadow-[0_30px_80px_-20px_rgba(255,45,138,.5)]"
                     initial={{ rotateX: 25, opacity: 0, y: 30 }}
                     animate={{ rotateX: 0, opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, ease, delay: 0.1 }}
@@ -295,7 +295,7 @@ export default function Payment() {
                         </>
                       ) : (
                         <>
-                          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e10600" strokeWidth="1.8" aria-hidden className="transition-transform group-hover:-translate-y-1">
+                          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff2d8a" strokeWidth="1.8" aria-hidden className="transition-transform group-hover:-translate-y-1">
                             <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
                           </svg>
                           <span className="text-sm text-white/80">Tap to upload your receipt</span>
@@ -338,7 +338,7 @@ export default function Payment() {
                     <div className="relative mx-auto h-28 w-28">
                       <motion.span className="absolute inset-0 rounded-full border-2 border-blood" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: [0.4, 1.3, 1], opacity: 1 }} transition={{ duration: 0.8, ease }} />
                       <motion.span className="absolute inset-0 rounded-full border border-blood/40" animate={{ scale: [1, 1.6], opacity: [0.8, 0] }} transition={{ duration: 1.8, repeat: Infinity }} />
-                      <motion.svg viewBox="0 0 24 24" className="absolute inset-[26%]" fill="none" stroke="#e10600" strokeWidth="1.8" strokeLinecap="round" animate={{ rotate: [0, 0, 180, 180] }} transition={{ duration: 3, repeat: Infinity, times: [0, 0.4, 0.6, 1] }}>
+                      <motion.svg viewBox="0 0 24 24" className="absolute inset-[26%]" fill="none" stroke="#ff2d8a" strokeWidth="1.8" strokeLinecap="round" animate={{ rotate: [0, 0, 180, 180] }} transition={{ duration: 3, repeat: Infinity, times: [0, 0.4, 0.6, 1] }}>
                         <path d="M6 3h12M6 21h12M7 3c0 5 10 7 10 9s-10 4-10 9M17 3c0 5-10 7-10 9s10 4 10 9" />
                       </motion.svg>
                     </div>

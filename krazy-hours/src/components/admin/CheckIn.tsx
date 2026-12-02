@@ -95,7 +95,7 @@ export default function CheckIn({ onChange, notify }: { onChange: () => void; no
           lookup(code);
         }}
       >
-        <input className="field font-mono uppercase" placeholder="Check-in code or KH-XXXXXX" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" />
+        <input className="field font-mono uppercase" placeholder="Check-in code or VO-XXXXXX" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" />
         <button className="btn btn-red shrink-0" disabled={loading}>Find</button>
       </form>
       {canScan && !scanning && (

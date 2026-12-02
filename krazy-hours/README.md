@@ -1,8 +1,8 @@
-# KRAZY HOURS — Apartment Party website
+# VIBE OUT PARTY — TribeWave Records event website
 
 Event site, ticket booking, PalmPay bank-transfer checkout, digital tickets and an
-organiser dashboard for **KRAZY HOURS** (TribeWave Records × Motion Boys Squad),
-December 17, 4 PM – 10 PM, Isheri, Lagos. Limit: 35 people.
+organiser dashboard for **VIBE OUT PARTY** (TribeWave Records), Wednesday December 16, 10 PM till dawn,
+De'Heavens Hotel Suit Club, Home Foundation B/Stop, Isheri Road. Online limit: 35 people.
 
 **Stack:** Next.js 15 (App Router) on Cloudflare Workers (OpenNext) · React 19 · Tailwind CSS · Framer Motion · GSAP
 ScrollTrigger · Lenis smooth scroll · Supabase (Postgres, Auth, private Storage).
@@ -11,7 +11,7 @@ ScrollTrigger · Lenis smooth scroll · Supabase (Postgres, Auth, private Storag
 
 ## How it works (read this first)
 
-**Step 1 — Register.** A guest picks **Girls ₦3,000** or **Boys ₦4,000** and enters name,
+**Step 1 — Register.** A guest picks **Early Bird ₦3,000**, **Regular ₦4,000** or **VIP ₦8,000** and enters name,
 phone and email. One registration = one person. It's saved straight away and appears in the
 admin dashboard as **Registered · unpaid**. Registration closes automatically at **35**.
 
@@ -55,7 +55,7 @@ account, and this repository on GitHub.
 2. When it's ready, open **SQL Editor → New query**.
 3. Paste the whole of `supabase/migrations/0001_krazy_hours.sql` and click **Run**.
    You should see *Success. No rows returned*.
-   This creates the tables, the Girls/Boys categories, the 35-person limit, the PalmPay details and
+   This creates the tables, the Early Bird / Regular / VIP ticket types, the 35-person limit, the PalmPay details and
    the private `receipts` storage bucket.
 
 ### 2. Create the organiser login(s)
@@ -107,9 +107,15 @@ table in step 3, and deploy.
 
 ---
 
+## Switching an existing database to VIBE OUT PARTY
+
+`supabase/scripts/reset-for-vibe-out.sql` deletes every registration, replaces the ticket
+types with Early Bird / Regular / VIP and makes new Booking IDs start with `VO-`.
+Run it once in Supabase → SQL Editor. It cannot be undone.
+
 ## Using the dashboard (`/admin`)
 
-- **Overview** — registered x / 35 (girls/boys split), not paid yet, payments to verify,
+- **Overview** — registered x / 35 (split by ticket type), not paid yet, payments to verify,
   confirmed tickets and verified revenue, checked in.
 - **Bookings** — filter by *Not paid yet / Payment to verify / Confirmed / Cancelled*, search by
   name/phone/ID/reference, view receipts, **Verify**, **Reject payment**, **Remove**, **Restore**,

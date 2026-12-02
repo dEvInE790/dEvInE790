@@ -60,11 +60,11 @@ function Arm({ side, pose, dur, delay }: { side: -1 | 1; pose: Person["armL"]; d
         {pose === "phone" && (
           <>
             <rect x={-9} y={-len - 30} width={18} height={30} rx={3} />
-            <rect x={-7} y={-len - 28} width={14} height={24} rx={2} fill="#ffd9d6" opacity={0.95} />
+            <rect x={-7} y={-len - 28} width={14} height={24} rx={2} fill="#ffe0f0" opacity={0.95} />
             <circle cx={0} cy={-len - 16} r={22} fill="url(#phoneGlow)" />
           </>
         )}
-        {pose === "cup" && <path d={`M-11 ${-len - 26} h22 l-4 26 h-14 z`} fill="#c10500" />}
+        {pose === "cup" && <path d={`M-11 ${-len - 26} h22 l-4 26 h-14 z`} fill="#d6006c" />}
       </g>
     </g>
   );
@@ -105,7 +105,7 @@ function Crowd({ seed, count, fill, className, glow }: { seed: number; count: nu
       viewBox="0 0 1600 600"
       preserveAspectRatio="xMidYMax slice"
       className={className}
-      style={glow ? { filter: "drop-shadow(0 -2px 10px rgba(225,6,0,.45))" } : undefined}
+      style={glow ? { filter: "drop-shadow(0 -2px 10px rgba(255,45,138,.45))" } : undefined}
       aria-hidden
     >
       <defs>
@@ -128,7 +128,7 @@ function useLayer(mx: MotionValue<number>, my: MotionValue<number>, depth: numbe
 }
 
 /**
- * The hero's animated apartment-party scene, built from layered vector art so it
+ * The hero's animated party scene, built from layered vector art so it
  * loads instantly on mobile data. Drop a real photo in /public/media and set
  * MEDIA.heroImage to layer it underneath.
  */
@@ -162,22 +162,31 @@ export default function PartyScene({ scrollY }: { scrollY: MotionValue<number> }
     <div className="absolute inset-0 overflow-hidden bg-ink" aria-hidden>
       {/* Room: back wall lit from a red ceiling lamp */}
       <motion.div className="absolute inset-0" style={{ scale: bgScale, x: far.x, y: far.y }}>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,#8a0a4f_0%,#3a0224_35%,#0a0006_65%,#050505_100%)]" />
         {MEDIA.heroImage && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={MEDIA.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50 mix-blend-luminosity" />
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={MEDIA.heroImage}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover object-[50%_30%] opacity-60 saturate-[1.15]"
+              fetchPriority="high"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,5,.72)_0%,rgba(5,5,5,.55)_40%,rgba(30,0,18,.75)_100%)]" />
+            <div className="absolute inset-0 bg-[#ff2d8a]/10 mix-blend-color" />
+          </>
         )}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,#8a0a04_0%,#3a0201_35%,#0a0000_65%,#050505_100%)]" />
         {/* venetian-blind light across the wall */}
-        <div
+        {!MEDIA.heroImage && <div
           className="absolute left-1/2 top-[6%] h-[60%] w-[120%] -translate-x-1/2 -skew-x-12 opacity-40"
           style={{
-            background: "repeating-linear-gradient(180deg, rgba(255,60,40,.55) 0 10px, transparent 10px 26px)",
+            background: "repeating-linear-gradient(180deg, rgba(255,90,170,.55) 0 10px, transparent 10px 26px)",
             maskImage: "radial-gradient(ellipse 45% 60% at 60% 40%, #000 0%, transparent 75%)",
             WebkitMaskImage: "radial-gradient(ellipse 45% 60% at 60% 40%, #000 0%, transparent 75%)",
           }}
-        />
+        />}
         {/* window frame on the left wall */}
-        <div className="absolute left-[4%] top-[14%] hidden h-[38%] w-[16%] border border-white/[0.06] bg-[linear-gradient(180deg,#0a0507,#140305)] opacity-70 md:block">
+        {!MEDIA.heroImage && <div className="absolute left-[4%] top-[14%] hidden h-[38%] w-[16%] border border-white/[0.06] bg-[linear-gradient(180deg,#0a0507,#140305)] opacity-70 md:block">
           <div className="absolute inset-x-0 top-1/2 h-px bg-white/[0.07]" />
           <div className="absolute inset-y-0 left-1/2 w-px bg-white/[0.07]" />
           {Array.from({ length: 14 }).map((_, i) => (
@@ -187,17 +196,17 @@ export default function PartyScene({ scrollY }: { scrollY: MotionValue<number> }
               style={{ left: `${(i * 37) % 95}%`, top: `${55 + ((i * 23) % 40)}%`, animation: `flicker ${3 + (i % 4)}s linear ${i * 0.3}s infinite` }}
             />
           ))}
-        </div>
+        </div>}
       </motion.div>
 
       {/* mirror ball */}
       <motion.div className="absolute right-[9%] top-0 sm:right-[14%]" style={{ x: mid.x }}>
         <div className="mx-auto h-[12vh] w-px bg-white/20" />
         <div
-          className="h-10 w-10 rounded-full opacity-80 shadow-[0_0_40px_rgba(255,60,40,.6)] sm:h-16 sm:w-16"
+          className="h-10 w-10 rounded-full opacity-80 shadow-[0_0_40px_rgba(255,90,170,.6)] sm:h-16 sm:w-16"
           style={{
             background:
-              "radial-gradient(circle at 35% 30%, #fff 0 6%, transparent 7%), repeating-conic-gradient(from 0deg, #3b0a08 0 10deg, #b3261e 10deg 20deg), #2a0504",
+              "radial-gradient(circle at 35% 30%, #fff 0 6%, transparent 7%), repeating-conic-gradient(from 0deg, #3b0a26 0 10deg, #b3266e 10deg 20deg), #2a0418",
             animation: "spin-slow 9s linear infinite",
           }}
         />
@@ -216,7 +225,7 @@ export default function PartyScene({ scrollY }: { scrollY: MotionValue<number> }
             left: b.left,
             width: b.w,
             marginLeft: `calc(${b.w} / -2)`,
-            background: "linear-gradient(180deg, rgba(255,40,20,.55), rgba(225,6,0,.12) 55%, transparent 85%)",
+            background: "linear-gradient(180deg, rgba(255,60,160,.55), rgba(255,45,138,.12) 55%, transparent 85%)",
             clipPath: "polygon(46% 0, 54% 0, 100% 100%, 0 100%)",
             filter: "blur(6px)",
             animation: `beam ${b.dur}s ease-in-out ${b.delay}s infinite`,
@@ -227,28 +236,28 @@ export default function PartyScene({ scrollY }: { scrollY: MotionValue<number> }
 
       {/* smoke */}
       <div className="absolute inset-0 opacity-70">
-        <div className="absolute bottom-[10%] left-[-20%] h-[55%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgba(200,40,30,.28),transparent)] blur-2xl" style={{ animation: "drift 22s ease-in-out infinite" }} />
+        <div className="absolute bottom-[10%] left-[-20%] h-[55%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgba(255,45,138,.22),transparent)] blur-2xl" style={{ animation: "drift 22s ease-in-out infinite" }} />
         <div className="absolute bottom-[20%] right-[-25%] h-[50%] w-[75%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.08),transparent)] blur-2xl" style={{ animation: "drift 28s ease-in-out -8s infinite reverse" }} />
-        <div className="absolute bottom-0 left-[10%] h-[40%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(120,10,8,.35),transparent)] blur-3xl" style={{ animation: "drift 30s ease-in-out -14s infinite" }} />
+        <div className="absolute bottom-0 left-[10%] h-[40%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(120,8,60,.35),transparent)] blur-3xl" style={{ animation: "drift 30s ease-in-out -14s infinite" }} />
       </div>
 
       {/* stage backlight behind the crowd so the silhouettes read */}
-      <div className="absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_65%_60%_at_50%_100%,rgba(255,45,20,.85)_0%,rgba(200,10,0,.45)_35%,transparent_75%)]" />
-      <div className="absolute inset-x-0 bottom-[8%] h-[30%] bg-[radial-gradient(ellipse_40%_50%_at_30%_100%,rgba(255,120,80,.35),transparent_70%),radial-gradient(ellipse_40%_50%_at_75%_100%,rgba(255,60,30,.35),transparent_70%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-[60%] bg-[radial-gradient(ellipse_65%_60%_at_50%_100%,rgba(255,60,160,.6)_0%,rgba(180,0,90,.4)_35%,transparent_75%)]" />
+      <div className="absolute inset-x-0 bottom-[8%] h-[30%] bg-[radial-gradient(ellipse_40%_50%_at_30%_100%,rgba(255,140,200,.35),transparent_70%),radial-gradient(ellipse_40%_50%_at_75%_100%,rgba(255,80,165,.35),transparent_70%)]" />
 
       <Embers />
 
-      {/* crowd — back row (red-lit, far) */}
-      <motion.div className="absolute inset-x-[-5%] bottom-[9%] h-[40%] sm:h-[50%]" style={{ y: backY, x: mid.x }}>
-        <Crowd seed={7} count={13} fill="#3a0605" className="h-full w-full" />
-      </motion.div>
+      {/* crowd — back row (pink-lit, far); the photo replaces it when present */}
+      {!MEDIA.heroImage && <motion.div className="absolute inset-x-[-5%] bottom-[9%] h-[40%] sm:h-[50%]" style={{ y: backY, x: mid.x }}>
+        <Crowd seed={7} count={13} fill="#3a0526" className="h-full w-full" />
+      </motion.div>}
       {/* crowd — front row (pure black, close) */}
       <motion.div className="absolute inset-x-[-8%] bottom-[-2%] h-[36%] sm:h-[44%]" style={{ y: frontY, x: near.x }}>
         <Crowd seed={31} count={9} fill="#030303" className="h-full w-full" glow />
       </motion.div>
 
       {/* soft strobe + vignette */}
-      <div className="animate-strobe absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,80,60,.45),transparent_60%)] mix-blend-screen" />
+      <div className="animate-strobe absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,100,175,.45),transparent_60%)] mix-blend-screen" />
       <div className="vignette absolute inset-0" />
       <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink to-transparent" />
     </div>

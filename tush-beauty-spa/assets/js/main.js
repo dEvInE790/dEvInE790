@@ -11,12 +11,25 @@
      CONFIG — edit these values
      --------------------------------------------------------- */
   const CONFIG = {
-    // Enquiries are sent as a text message to this number (E.164 format).
+    // Booking requests are sent as a text message to this number (E.164 format).
     smsNumber: '+13463155575',
     smsDisplay: '346-315-5575',
     // Optional: a form service endpoint (e.g. https://formspree.io/f/xxxx) to receive
-    // enquiries by email instead. Can also be set with data-endpoint on the <form>.
+    // booking requests by email instead. Can also be set with data-endpoint on the <form>.
     formEndpoint: '',
+    // Online booking calendar
+    booking: {
+      timeZone: 'America/Chicago',     // Fulshear, Texas
+      openDays: [0, 1, 2, 3, 4, 5, 6], // 0 = Sunday … 6 = Saturday
+      closedDates: [],                 // e.g. ['2026-12-25', '2027-01-01']
+      firstSlot: '09:00',              // earliest start time (24h)
+      lastSlot: '20:00',               // latest start time (24h); the spa closes at 10pm
+      slotMinutes: 60,                 // gap between start times
+      leadMinutes: 120,                // minimum notice for same-day requests
+      windowDays: 60,                  // how far ahead clients can request
+      calendarMinutes: 60,             // length of the "save the date" calendar entry
+      location: 'Tush Beauty Spa Houston, Fulshear, TX',
+    },
   };
 
   /* Genuine customer reviews ONLY. The Reviews section stays hidden while this is empty.
@@ -264,6 +277,15 @@
     target.focus({ preventScroll: true });
   };
 
+  // after an instant jump, make sure anything now on screen has been revealed
+  const revealInView = () => {
+    if (!animate) return;
+    requestAnimationFrame(() => $$('[data-reveal]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0 && +getComputedStyle(el).opacity < 1) gsap.to(el, { autoAlpha: 1, y: 0, duration: 1.1, delay: 0.25, ease: 'expo.out', overwrite: true });
+    }));
+  };
+
   const goTo = (target, opts = {}) => {
     if (!target || transitioning) return Promise.resolve();
     const distance = Math.abs(target.getBoundingClientRect().top);
@@ -282,7 +304,7 @@
         .set(curtain, { yPercent: 101 })
         .to(curtain, { yPercent: 0, duration: 0.65, ease: 'expo.inOut' })
         .to('.curtain__lotus', { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'power2.out' }, 0.35)
-        .add(() => { scrollToTarget(target, true); ST.update(); if (!opts.keepFocus) focusSection(target); })
+        .add(() => { scrollToTarget(target, true); ST.update(); revealInView(); if (!opts.keepFocus) focusSection(target); })
         .to('.curtain__lotus', { autoAlpha: 0, duration: 0.25 }, '+=0.15')
         .to(curtain, { yPercent: -101, duration: 0.8, ease: 'expo.inOut' }, '<');
     });
@@ -296,6 +318,11 @@
     if (!target) return;
     e.preventDefault();
     if (a.hasAttribute('data-book')) return; // handled by booking logic
+    if (id === 'book') { // general "Book Now" buttons open the booking flow
+      if (menuOpen) closeMenu(false).then(() => book(''));
+      else book('');
+      return;
+    }
     if (menuOpen) closeMenu(false).then(() => goTo(target));
     else goTo(target);
   });
@@ -522,21 +549,12 @@
   /* =========================================================
      SERVICES: LEARN MORE DIALOG + BOOK NOW
      ========================================================= */
-  const treatmentSelect = $('#f-treatment');
-
   const book = (service) => {
-    if (treatmentSelect && service) {
-      const opt = Array.from(treatmentSelect.options).find((o) => o.value === service || o.text === service);
-      if (opt) { treatmentSelect.value = opt.value; treatmentSelect.dispatchEvent(new Event('change', { bubbles: true })); }
-    }
-    const contact = $('#contact');
-    goTo(contact, { keepFocus: true }).then(() => {
-      const nameInput = $('#f-name');
-      if (!nameInput || $('#enquiryForm').hidden) return;
-      const formCard = $('.form-card');
-      // make sure the card has finished its reveal so the field can take focus
-      if (animate && formCard) gsap.to(formCard, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', overwrite: true });
-      requestAnimationFrame(() => nameInput.focus({ preventScroll: true }));
+    if (bookingApi) bookingApi.start(service);
+    goTo($('#book') || $('#contact'), { keepFocus: true }).then(() => {
+      const card = $('.booking');
+      if (animate && card) gsap.to(card, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', overwrite: true });
+      if (bookingApi) requestAnimationFrame(() => bookingApi.focusCurrent());
     });
   };
 
@@ -629,142 +647,508 @@
   }
 
   /* =========================================================
-     ENQUIRY FORM
+     ONLINE BOOKING (4-step request flow)
+     Treatment → Date & time → Details → Review → Confirmation.
+     Requests go to CONFIG.formEndpoint when set, otherwise they are
+     sent as a ready-written text message to CONFIG.smsNumber.
      ========================================================= */
-  const form = $('#enquiryForm');
-  const success = $('#formSuccess');
-  const pad = (n) => String(n).padStart(2, '0');
-  const today = new Date();
-  const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  const bookingApi = (() => {
+    const app = $('#bookingApp');
+    const form = $('#bookingForm');
+    if (!app || !form) return null;
+    const B = CONFIG.booking;
+    const pad = (n) => String(n).padStart(2, '0');
+    const steps = $$('.bk-step', form);
+    const done = $('#bkDone');
+    const state = { step: 1, treatment: '', price: '', date: '', time: '', ref: '', viewY: 0, viewM: 0, focusDate: '' };
 
-  const validators = {
-    name: (v) => (v.trim().length >= 2 ? '' : 'Please enter your name.'),
-    phone: (v) => {
-      const digits = v.replace(/\D/g, '');
-      if (!v.trim()) return 'Please enter your phone number.';
-      if (!/^[\d\s()+.-]+$/.test(v.trim()) || digits.length < 10 || digits.length > 15) return 'Please enter a valid phone number (at least 10 digits).';
-      return '';
-    },
-    treatment: (v) => (v ? '' : 'Please choose a treatment.'),
-    date: (v) => {
-      if (!v) return 'Please choose your preferred date.';
-      if (v < todayStr) return 'Please choose a date from today onwards.';
-      return '';
-    },
-  };
+    /* ---------- dates (all in the spa's time zone) ---------- */
+    const zoneParts = (d = new Date()) => {
+      const p = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: B.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(d).forEach(({ type, value }) => { p[type] = +value; });
+      if (p.hour === 24) p.hour = 0;
+      return p;
+    };
+    const keyOf = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+    const toUTC = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+    const fromUTC = (dt) => keyOf(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+    const addDays = (key, n) => { const dt = toUTC(key); dt.setUTCDate(dt.getUTCDate() + n); return fromUTC(dt); };
+    const fmtDate = (key, opts = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) => toUTC(key).toLocaleDateString('en-US', { timeZone: 'UTC', ...opts });
+    const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+    const fmtTime = (min) => { const h = Math.floor(min / 60); const m = min % 60; return `${((h + 11) % 12) + 1}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`; };
+    const now = () => { const p = zoneParts(); return { key: keyOf(p.year, p.month, p.day), min: p.hour * 60 + p.minute }; };
+    // wall-clock time in the spa's zone → real Date (for calendar files)
+    const zonedToDate = (key, min) => {
+      const [y, m, d] = key.split('-').map(Number);
+      const guess = Date.UTC(y, m - 1, d, Math.floor(min / 60), min % 60);
+      let t = guess;
+      for (let i = 0; i < 2; i++) {
+        const p = zoneParts(new Date(t));
+        const asUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+        t += guess - asUTC;
+      }
+      return new Date(t);
+    };
 
-  const showError = (field, msg) => {
-    const wrap = field.closest('.field');
-    const err = $(`#${field.getAttribute('aria-describedby')}`);
-    wrap.classList.toggle('is-invalid', !!msg);
-    field.setAttribute('aria-invalid', msg ? 'true' : 'false');
-    if (err) err.textContent = msg;
-  };
+    const slotsFor = (key) => {
+      const n = now();
+      const out = [];
+      for (let t = toMin(B.firstSlot); t <= toMin(B.lastSlot); t += B.slotMinutes) {
+        if (key === n.key && t < n.min + B.leadMinutes) continue;
+        out.push(t);
+      }
+      return out;
+    };
+    const lastKey = () => addDays(now().key, B.windowDays);
+    const isOpen = (key) => {
+      const n = now();
+      if (key < n.key || key > lastKey()) return false;
+      if (!B.openDays.includes(toUTC(key).getUTCDay())) return false;
+      if (B.closedDates.includes(key)) return false;
+      return slotsFor(key).length > 0;
+    };
+    const firstOpen = () => { let k = now().key; for (let i = 0; i <= B.windowDays; i++, k = addDays(k, 1)) if (isOpen(k)) return k; return now().key; };
 
-  const formatDate = (v) => {
-    const [y, m, d] = v.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-  };
+    /* ---------- calendar ---------- */
+    const grid = $('#calGrid');
+    const monthLabel = $('#calMonth');
+    const prevBtn = $('#calPrev');
+    const nextBtn = $('#calNext');
+    const WD = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    const WD_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-  if (form) {
-    const dateInput = $('#f-date', form);
-    dateInput.min = todayStr;
-    let attempted = false;
+    const renderCalendar = (focus = false) => {
+      const { viewY: y, viewM: m } = state;
+      monthLabel.textContent = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+      const n = now();
+      const [ny, nm] = n.key.split('-').map(Number);
+      const [ly, lm] = lastKey().split('-').map(Number);
+      prevBtn.disabled = y * 12 + m <= ny * 12 + nm;
+      nextBtn.disabled = y * 12 + m >= ly * 12 + lm;
 
-    $$('input, select', form).forEach((field) => {
-      const check = () => { if (attempted || field.getAttribute('aria-invalid') === 'true') showError(field, validators[field.name](field.value)); };
-      field.addEventListener('input', check);
-      field.addEventListener('change', check);
-      field.addEventListener('blur', () => { if (field.value) showError(field, validators[field.name](field.value)); });
+      const first = keyOf(y, m, 1);
+      const offset = toUTC(first).getUTCDay();
+      const daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      if (!state.focusDate || !state.focusDate.startsWith(`${y}-${pad(m)}`)) {
+        state.focusDate = state.date && state.date.startsWith(`${y}-${pad(m)}`) ? state.date : (() => {
+          for (let d = 1; d <= daysIn; d++) if (isOpen(keyOf(y, m, d))) return keyOf(y, m, d);
+          return first;
+        })();
+      }
+
+      grid.textContent = '';
+      const head = document.createElement('div'); head.setAttribute('role', 'row'); head.className = 'bk-cal__row bk-cal__row--head';
+      WD.forEach((w, i) => { const c = document.createElement('span'); c.setAttribute('role', 'columnheader'); c.className = 'bk-cal__wd'; c.innerHTML = `<abbr title="${WD_FULL[i]}">${w}</abbr>`; head.appendChild(c); });
+      grid.appendChild(head);
+
+      let row = null;
+      const cells = offset + daysIn;
+      for (let i = 0; i < Math.ceil(cells / 7) * 7; i++) {
+        if (i % 7 === 0) { row = document.createElement('div'); row.setAttribute('role', 'row'); row.className = 'bk-cal__row'; grid.appendChild(row); }
+        const cell = document.createElement('span'); cell.setAttribute('role', 'gridcell'); cell.className = 'bk-cal__cell';
+        const d = i - offset + 1;
+        if (d >= 1 && d <= daysIn) {
+          const key = keyOf(y, m, d);
+          const open = isOpen(key);
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'bk-day'; btn.textContent = String(d); btn.dataset.date = key;
+          btn.setAttribute('aria-label', `${fmtDate(key)}${open ? '' : ', unavailable'}`);
+          btn.setAttribute('aria-pressed', String(key === state.date));
+          if (!open) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('is-off'); }
+          if (key === n.key) btn.classList.add('is-today');
+          btn.tabIndex = key === state.focusDate ? 0 : -1;
+          cell.appendChild(btn);
+        }
+        row.appendChild(cell);
+      }
+      if (focus) { const f = $(`.bk-day[data-date="${state.focusDate}"]`, grid); if (f) f.focus(); }
+    };
+
+    const setView = (key) => { const [y, m] = key.split('-').map(Number); state.viewY = y; state.viewM = m; };
+    const shiftMonth = (dir) => {
+      let { viewY: y, viewM: m } = state; m += dir;
+      if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+      state.viewY = y; state.viewM = m; state.focusDate = '';
+      renderCalendar();
+      if (animate) gsap.fromTo(grid, { opacity: 0, x: 18 * dir }, { opacity: 1, x: 0, duration: 0.5, ease: 'expo.out' });
+    };
+    prevBtn.addEventListener('click', () => shiftMonth(-1));
+    nextBtn.addEventListener('click', () => shiftMonth(1));
+
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.bk-day');
+      if (!btn || btn.getAttribute('aria-disabled') === 'true') return;
+      selectDate(btn.dataset.date);
+    });
+    grid.addEventListener('keydown', (e) => {
+      const btn = e.target.closest('.bk-day');
+      if (!btn) return;
+      const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      let target = null;
+      if (moves[e.key] !== undefined) target = addDays(btn.dataset.date, moves[e.key]);
+      else if (e.key === 'Home') target = addDays(btn.dataset.date, -toUTC(btn.dataset.date).getUTCDay());
+      else if (e.key === 'End') target = addDays(btn.dataset.date, 6 - toUTC(btn.dataset.date).getUTCDay());
+      else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); const dir = e.key === 'PageUp' ? -1 : 1; if (!(dir < 0 ? prevBtn : nextBtn).disabled) { shiftMonth(dir); renderCalendar(true); } return; }
+      if (!target) return;
+      e.preventDefault();
+      if (target < now().key || target > lastKey()) return;
+      state.focusDate = target;
+      const [ty, tm] = target.split('-').map(Number);
+      if (ty !== state.viewY || tm !== state.viewM) { state.viewY = ty; state.viewM = tm; }
+      renderCalendar(true);
     });
 
-    const endpoint = form.dataset.endpoint || CONFIG.formEndpoint;
-    if (endpoint) {
-      $('#formNote span').innerHTML = 'Your enquiry is sent securely to Tush Beauty Spa Houston. We\'ll contact you to confirm your appointment.';
-    }
+    /* ---------- time slots ---------- */
+    const timesWrap = $('#timesWrap');
+    const timesEmpty = $('#timesEmpty');
+    const renderTimes = () => {
+      timesWrap.textContent = '';
+      if (!state.date) { timesEmpty.hidden = false; return; }
+      timesEmpty.hidden = true;
+      const slots = slotsFor(state.date);
+      if (state.time && !slots.includes(toMin(state.time))) state.time = '';
+      const title = document.createElement('p'); title.className = 'bk-times__date';
+      title.textContent = fmtDate(state.date, { weekday: 'long', month: 'long', day: 'numeric' });
+      timesWrap.appendChild(title);
+      const groups = [['Morning', 0, 720], ['Afternoon', 720, 1020], ['Evening', 1020, 1440]];
+      groups.forEach(([label, from, to]) => {
+        const list = slots.filter((t) => t >= from && t < to);
+        if (!list.length) return;
+        const g = document.createElement('div'); g.className = 'bk-times__group'; g.setAttribute('role', 'group');
+        const id = `tg-${label.toLowerCase()}`;
+        g.setAttribute('aria-labelledby', id);
+        const l = document.createElement('p'); l.className = 'bk-times__label'; l.id = id; l.textContent = label;
+        const row = document.createElement('div'); row.className = 'bk-slots';
+        list.forEach((t) => {
+          const value = `${pad(Math.floor(t / 60))}:${pad(t % 60)}`;
+          const lab = document.createElement('label'); lab.className = 'bk-slot';
+          const input = document.createElement('input'); input.type = 'radio'; input.name = 'time'; input.value = value; input.checked = value === state.time;
+          const span = document.createElement('span'); span.textContent = fmtTime(t);
+          lab.append(input, span); row.appendChild(lab);
+        });
+        g.append(l, row); timesWrap.appendChild(g);
+      });
+      if (animate) gsap.fromTo($$('.bk-slot', timesWrap), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.02, ease: 'expo.out' });
+    };
+    timesWrap.addEventListener('change', (e) => {
+      if (e.target.name !== 'time') return;
+      state.time = e.target.value; setError('time', ''); updateChosen();
+    });
 
-    const showSuccess = (msg, viaSms) => {
+    const selectDate = (key) => {
+      state.date = key; state.focusDate = key;
+      setError('date', '');
+      renderCalendar(true);
+      renderTimes();
+      updateChosen();
+    };
+
+    /* ---------- errors ---------- */
+    const setError = (name, msg) => {
+      const el = $(`#e-${name}`);
+      if (el) el.textContent = msg;
+      const field = form.elements[name];
+      if (field && field.closest && field.closest('.field')) {
+        field.closest('.field').classList.toggle('is-invalid', !!msg);
+        field.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      }
+    };
+    const shake = (el) => { if (animate && el) gsap.fromTo(el, { x: -8 }, { x: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' }); };
+
+    const validators = {
+      name: (v) => (v.trim().length >= 2 ? '' : 'Please enter your name.'),
+      phone: (v) => {
+        const digits = v.replace(/\D/g, '');
+        if (!v.trim()) return 'Please enter your mobile number so we can confirm your booking.';
+        if (!/^[\d\s()+.-]+$/.test(v.trim()) || digits.length < 10 || digits.length > 15) return 'Please enter a valid phone number (at least 10 digits).';
+        return '';
+      },
+      email: (v) => (!v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Please check your email address, or leave it blank.'),
+    };
+    ['name', 'phone', 'email'].forEach((n) => {
+      const f = form.elements[n];
+      f.addEventListener('input', () => { if (f.getAttribute('aria-invalid') === 'true') setError(n, validators[n](f.value)); });
+      f.addEventListener('blur', () => { if (f.value) setError(n, validators[n](f.value)); });
+    });
+
+    const checkStep = (n) => {
+      if (n === 1) {
+        if (state.treatment) return true;
+        setError('treatment', 'Please choose a treatment to continue.');
+        shake($('[data-step="1"] .bk-tiles')); $('input[name="treatment"]', form).focus();
+        return false;
+      }
+      if (n === 2) {
+        if (!state.date || !isOpen(state.date)) {
+          setError('date', 'Please choose a date.'); shake($('#bkCal'));
+          const f = $('.bk-day[tabindex="0"]', grid); if (f) f.focus();
+          return false;
+        }
+        if (!state.time) {
+          setError('time', 'Please choose a time.'); shake($('#bkTimes'));
+          const f = $('input[name="time"]', timesWrap); if (f) f.focus();
+          return false;
+        }
+        return true;
+      }
+      if (n === 3) {
+        let first = null;
+        ['name', 'phone', 'email'].forEach((k) => {
+          const f = form.elements[k]; const msg = validators[k](f.value);
+          setError(k, msg); if (msg && !first) first = f;
+        });
+        if (first) { first.focus(); shake(first.closest('.field')); return false; }
+        return true;
+      }
+      if (n === 4) {
+        if ($('#f-consent').checked) return true;
+        setError('consent', 'Please tick the box to confirm you understand how booking works.');
+        shake($('.bk-check')); $('#f-consent').focus();
+        return false;
+      }
+      return true;
+    };
+    $('#f-consent').addEventListener('change', (e) => { if (e.target.checked) setError('consent', ''); });
+
+    /* ---------- summary ---------- */
+    const whenText = (short = false) => (state.date && state.time
+      ? `${fmtDate(state.date, short ? { weekday: 'short', month: 'short', day: 'numeric' } : { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} at ${fmtTime(toMin(state.time))}`
+      : state.date ? fmtDate(state.date, { weekday: 'short', month: 'short', day: 'numeric' }) : '');
+    const treatmentText = () => (state.price ? `${state.treatment} · ${state.price}` : state.treatment);
+    const chosen = $('#bkChosen');
+    const updateChosen = () => {
+      const parts = [treatmentText(), whenText(true)].filter(Boolean);
+      $('#bkChosenText').textContent = parts.join('  ·  ');
+      chosen.hidden = !(state.step > 1 && state.treatment);
+    };
+    const fillReview = () => {
+      $('#rv-treatment').textContent = state.treatment;
+      $('#rv-when').textContent = whenText();
+      const d = form.elements;
+      const lines = [d.name.value.trim(), d.phone.value.trim(), d.email.value.trim()].filter(Boolean);
+      const fv = d.firstVisit.value; if (fv) lines.push(fv === 'Yes' ? 'First visit' : 'Returning client');
+      const det = $('#rv-details'); det.textContent = '';
+      lines.forEach((l, i) => { if (i) det.appendChild(document.createElement('br')); det.appendChild(document.createTextNode(l)); });
+      if (d.notes.value.trim()) { const n = document.createElement('span'); n.className = 'bk-review__note'; n.textContent = `“${d.notes.value.trim()}”`; det.appendChild(n); }
+      $('#rv-price').textContent = state.price || 'We\'ll advise you on the right treatment and price';
+    };
+
+    /* ---------- step navigation ---------- */
+    const bar = $('#bkBar');
+    const indicators = $$('[data-step-ind]', app);
+    const showStep = (n, { focus = true } = {}) => {
+      const prev = state.step;
+      state.step = n;
+      steps.forEach((s) => { s.hidden = +s.dataset.step !== n; });
+      indicators.forEach((li) => {
+        const i = +li.dataset.stepInd;
+        li.classList.toggle('is-current', i === n);
+        li.classList.toggle('is-done', i < n);
+        if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+        $('button', li).disabled = i >= n;
+      });
+      if (bar) bar.style.transform = `scaleX(${(n - 1) / 3})`;
+      if (n === 2) { if (!state.date) { setView(firstOpen()); } else setView(state.date); renderCalendar(); renderTimes(); }
+      if (n === 4) fillReview();
+      updateChosen();
+      const panel = steps[n - 1];
+      if (animate && prev !== n) gsap.fromTo(panel, { opacity: 0, x: n > prev ? 28 : -28 }, { opacity: 1, x: 0, duration: 0.6, ease: 'expo.out', clearProps: 'transform' });
+      if (focus) $('.bk-step__title', panel).focus({ preventScroll: true });
+      // keep the top of the booking card in view on small screens
+      const top = app.getBoundingClientRect().top;
+      if (focus && prev !== n && (top < 0 || top > window.innerHeight * 0.6)) {
+        const y = top + window.scrollY - navH() - 12;
+        if (lenis) lenis.scrollTo(y, { duration: 0.8 }); else window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    };
+    const next = () => { if (checkStep(state.step)) showStep(state.step + 1); };
+    const back = () => { if (state.step > 1) showStep(state.step - 1); };
+    $$('[data-next]', form).forEach((b) => b.addEventListener('click', next));
+    $$('[data-back]', form).forEach((b) => b.addEventListener('click', back));
+    app.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-goto]');
+      if (g && !g.disabled) showStep(+g.dataset.goto);
+    });
+    // Enter in a text field moves forward instead of submitting early
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches('input:not([type="checkbox"]):not([type="radio"])') && state.step < 4) { e.preventDefault(); next(); }
+    });
+
+    /* ---------- treatment selection ---------- */
+    const setTreatment = (value) => {
+      const input = $$('input[name="treatment"]', form).find((i) => i.value === value);
+      if (!input) return false;
+      input.checked = true;
+      state.treatment = input.value; state.price = input.dataset.price || '';
+      setError('treatment', '');
+      updateChosen();
+      return true;
+    };
+    form.addEventListener('change', (e) => { if (e.target.name === 'treatment') setTreatment(e.target.value); });
+    // a click (not keyboard arrows) on a treatment moves straight to the calendar
+    $$('.bk-tile', form).forEach((tile) => tile.addEventListener('click', (e) => {
+      if (e.detail === 0 || e.target.tagName === 'INPUT') return;
+      setTimeout(() => { if (state.step === 1 && state.treatment) showStep(2); }, animate ? 380 : 0);
+    }));
+
+    /* ---------- submit ---------- */
+    const endpoint = form.dataset.endpoint || CONFIG.formEndpoint;
+    if (endpoint) $('#formNote span').textContent = 'Your request is sent securely to Tush Beauty Spa Houston. We\'ll text or call you to confirm your appointment.';
+
+    const makeRef = () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let r = '';
+      const rnd = window.crypto && window.crypto.getRandomValues ? window.crypto.getRandomValues(new Uint8Array(4)) : [0, 0, 0, 0].map(() => Math.floor(Math.random() * 256));
+      rnd.forEach((b) => { r += chars[b % chars.length]; });
+      return `TB-${state.date.slice(5).replace('-', '')}-${r}`;
+    };
+
+    const buildMessage = () => {
+      const d = form.elements;
+      return [
+        'Hi Tush Beauty Spa! I\'d like to request an appointment.',
+        `Ref: ${state.ref}`,
+        `Treatment: ${state.treatment}${state.price ? ` (${state.price})` : ''}`,
+        `Date: ${fmtDate(state.date)}`,
+        `Time: ${fmtTime(toMin(state.time))}`,
+        `Name: ${d.name.value.trim()}`,
+        `Phone: ${d.phone.value.trim()}`,
+        d.email.value.trim() && `Email: ${d.email.value.trim()}`,
+        d.firstVisit.value && `First visit: ${d.firstVisit.value}`,
+        d.notes.value.trim() && `Notes: ${d.notes.value.trim()}`,
+        'Please let me know if this time is available. Thank you!',
+      ].filter(Boolean).join('\n');
+    };
+
+    const calStamp = (dt) => dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const calendarLinks = () => {
+      const start = zonedToDate(state.date, toMin(state.time));
+      const end = new Date(start.getTime() + B.calendarMinutes * 60000);
+      const title = `Tush Beauty Spa: ${state.treatment} (requested)`;
+      const details = `Booking reference ${state.ref}. This is a booking request and is confirmed once Tush Beauty Spa Houston contacts you. Questions? Call ${CONFIG.smsDisplay}.`;
+      const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${calStamp(start)}/${calStamp(end)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(B.location)}`;
+      const esc = (s) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tush Beauty Spa Houston//Booking//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        'BEGIN:VEVENT', `UID:${state.ref}@tushbeautyspa`, `DTSTAMP:${calStamp(new Date())}`, `DTSTART:${calStamp(start)}`, `DTEND:${calStamp(end)}`,
+        `SUMMARY:${esc(title)}`, `DESCRIPTION:${esc(details)}`, `LOCATION:${esc(B.location)}`, 'STATUS:TENTATIVE',
+        'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Tush Beauty Spa appointment', 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR',
+      ].join('\r\n');
+      return { gcal, ics };
+    };
+
+    let icsText = '';
+    $('#icsLink').addEventListener('click', () => {
+      const blob = new Blob([icsText], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `tush-beauty-spa-${state.ref}.ics`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    });
+
+    const showDone = (msg, viaSms) => {
       const smsHref = `sms:${CONFIG.smsNumber}?&body=${encodeURIComponent(msg)}`;
+      const coarse = window.matchMedia('(pointer: coarse)').matches;
       $('#smsLink').href = smsHref;
       $('#successMsg').textContent = msg;
-      const coarse = window.matchMedia('(pointer: coarse)').matches;
+      $('#doneRef').textContent = state.ref;
+      $('#doneTreatment').textContent = treatmentText();
+      $('#doneWhen').textContent = whenText();
+      $('#doneName').textContent = form.elements.name.value.trim();
+      const { gcal, ics } = calendarLinks();
+      $('#gcalLink').href = gcal; icsText = ics;
       if (viaSms) {
-        $('#successText').textContent = coarse
-          ? `Your messaging app should open with your enquiry addressed to ${CONFIG.smsDisplay} — just press send. If it didn't open, tap “Open in Messages”.`
-          : `On a computer? Text the message below to ${CONFIG.smsDisplay} from your phone, copy it, or simply give us a call.`;
+        $('#doneStatus').textContent = 'One last step';
+        $('#doneTitle').textContent = 'Send your request';
+        $('#doneText').textContent = coarse
+          ? `Your messages app should open with your request to ${CONFIG.smsDisplay}. Just press send. If it didn't open, tap the button below.`
+          : `Text this request to ${CONFIG.smsDisplay} from your phone (tap the button, or copy the message), or call us. We'll reply to confirm your time.`;
         $('#smsLink').hidden = false;
       } else {
-        $('#successText').textContent = 'Thank you — your enquiry has been sent. We\'ll be in touch to confirm your appointment.';
+        $('#doneStatus').textContent = 'Request received';
+        $('#doneTitle').textContent = 'Thank you!';
+        $('#doneText').textContent = 'Your booking request has been sent. We\'ll text or call you shortly to confirm your appointment.';
         $('#smsLink').hidden = true;
       }
-      form.hidden = true;
-      success.hidden = false;
-      success.focus();
-      if (animate) gsap.from(success.children, { autoAlpha: 0, y: 20, duration: 0.9, stagger: 0.06, ease: 'expo.out' });
-      if (viaSms && coarse) window.location.href = smsHref;
+      form.hidden = true; chosen.hidden = true;
+      $('#bkProgress').hidden = true; $('.bk-bar', app).hidden = true;
+      done.hidden = false;
+      done.focus({ preventScroll: true });
+      const top = app.getBoundingClientRect().top;
+      if (top < 0) { const y = top + window.scrollY - navH() - 12; if (lenis) lenis.scrollTo(y, { duration: 0.8 }); else window.scrollTo(0, y); }
+      if (animate) {
+        gsap.fromTo(done.children, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out' });
+        gsap.fromTo('.bk-done__lotus', { scale: 0.6, rotate: -8 }, { scale: 1, rotate: 0, duration: 1.2, ease: 'elastic.out(1, 0.5)' });
+      }
+      if (viaSms && coarse) setTimeout(() => { window.location.href = smsHref; }, 600);
     };
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      attempted = true;
-      const fields = $$('input, select', form);
-      let firstInvalid = null;
-      fields.forEach((f) => {
-        const msg = validators[f.name](f.value);
-        showError(f, msg);
-        if (msg && !firstInvalid) firstInvalid = f;
-      });
-      if (firstInvalid) {
-        firstInvalid.focus();
-        if (animate) gsap.fromTo(firstInvalid.closest('.field'), { x: -8 }, { x: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' });
-        return;
+      if (state.step !== 4) { next(); return; }
+      for (let s = 1; s <= 4; s++) {
+        if (s === 2 && state.time && !slotsFor(state.date).includes(toMin(state.time))) {
+          state.time = ''; showStep(2); setError('time', 'Sorry, that time has just passed. Please choose another.'); return;
+        }
+        if (!checkStep(s)) { if (s !== 4) { showStep(s); checkStep(s); } return; }
       }
-
-      const data = Object.fromEntries(new FormData(form).entries());
-      const msg = [
-        'Hi Tush Beauty Spa! I\'d like to book an appointment.',
-        `Name: ${data.name.trim()}`,
-        `Phone: ${data.phone.trim()}`,
-        `Treatment: ${treatmentSelect.options[treatmentSelect.selectedIndex].text}`,
-        `Preferred date: ${formatDate(data.date)}`,
-      ].join('\n');
-
+      state.ref = makeRef();
+      const msg = buildMessage();
       if (endpoint) {
-        const btn = $('button[type="submit"]', form);
-        btn.disabled = true;
+        const btn = $('#bkSubmit');
+        btn.disabled = true; btn.classList.add('is-loading');
         try {
-          const res = await fetch(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+          const fd = new FormData(form);
+          fd.set('reference', state.ref);
+          fd.set('date', fmtDate(state.date));
+          fd.set('time', fmtTime(toMin(state.time)));
+          fd.set('price', state.price);
+          fd.set('_subject', `Booking request ${state.ref}: ${state.treatment}, ${whenText(true)}`);
+          const res = await fetch(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
           if (!res.ok) throw new Error(String(res.status));
-          showSuccess(msg, false);
+          showDone(msg, false);
         } catch (err) {
-          showSuccess(msg, true); // fall back to text message
-        } finally { btn.disabled = false; }
-      } else {
-        showSuccess(msg, true);
-      }
+          showDone(msg, true); // fall back to a text message
+        } finally { btn.disabled = false; btn.classList.remove('is-loading'); }
+      } else showDone(msg, true);
     });
 
     $('#copyMsg').addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       const text = $('#successMsg').textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = 'Copied ✓';
-      } catch (err) {
+      try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; }
+      catch (err) {
+        $('.bk-done__msg-wrap').open = true;
         const range = document.createRange(); range.selectNodeContents($('#successMsg'));
         const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-        btn.textContent = 'Selected — press Ctrl/⌘+C';
+        btn.textContent = 'Selected: press Ctrl/⌘+C';
       }
       setTimeout(() => { btn.textContent = 'Copy Message'; }, 2600);
     });
 
     $('#formReset').addEventListener('click', () => {
-      form.reset(); attempted = false;
-      $$('input, select', form).forEach((f) => showError(f, ''));
-      success.hidden = true; form.hidden = false;
-      $('#f-name').focus();
+      form.reset();
+      Object.assign(state, { treatment: '', price: '', date: '', time: '', ref: '', focusDate: '' });
+      ['treatment', 'date', 'time', 'name', 'phone', 'email', 'consent'].forEach((n) => setError(n, ''));
+      done.hidden = true; form.hidden = false;
+      $('#bkProgress').hidden = false; $('.bk-bar', app).hidden = false;
+      showStep(1);
     });
-  }
+
+    showStep(1, { focus: false });
+
+    return {
+      /* preselect a treatment (from a Book Now button) and jump to the calendar */
+      start(service) {
+        if (!done.hidden) $('#formReset').click();
+        if (service && setTreatment(service)) showStep(2, { focus: false });
+        else if (state.step > 1 && !state.treatment) showStep(1, { focus: false });
+      },
+      focusCurrent() { $('.bk-step__title', steps[state.step - 1]).focus({ preventScroll: true }); },
+    };
+  })();
 
   /* =========================================================
      REVIEWS (genuine reviews only)

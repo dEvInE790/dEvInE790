@@ -9,7 +9,7 @@ no build step: open `index.html` or upload this folder as-is to any static host
 ```
 index.html                 All page content (SEO-friendly, works without JavaScript)
 assets/css/main.css        Design system + all styling
-assets/js/main.js          Motion, navigation, dialogs, gallery, enquiry form
+assets/js/main.js          Motion, navigation, dialogs, gallery, online booking
 assets/vendor/             GSAP + ScrollTrigger (animation), Lenis (smooth scroll) — self-hosted
 assets/fonts/              Cormorant Garamond, Pinyon Script, Jost (self-hosted woff2)
 assets/img/                Optimised photos (WebP + JPEG), favicon, social share image
@@ -17,9 +17,9 @@ assets/img/                Optimised photos (WebP + JPEG), favicon, social share
 
 ## Sections
 
-Cinematic intro → Hero → Services (7 treatments, each with a Learn More dialog and
-Book Now) → About → The Spa Experience gallery (with lightbox) → How booking works →
-Booking & Contact (clickable phone numbers + enquiry form) → Footer. A sticky
+Cinematic intro → Hero → Services (4 facial and skin treatments, each with a Learn More dialog and
+Book Now) → Head-to-Toe Glow Rituals (5 body and bath treatments) → About → The Spa Experience gallery (with lightbox) → How booking works →
+Booking & Contact (clickable phone numbers + 4-step online booking) → Footer. A sticky
 Call / Book Now bar appears on phones.
 
 ## Before publishing — please check
@@ -33,18 +33,47 @@ Call / Book Now bar appears on phones.
    `<img class="service-card__photo" src="assets/img/hydrafacial.webp" alt="…" loading="lazy">`
    (higher-resolution originals of the room photo would also sharpen the gallery).
 
-## Enquiry form — where enquiries go
+## Online booking — how it works
 
-By default the form does **not** send anything to a server. When a visitor submits,
-it builds a ready-written text message and opens their phone's Messages app,
-addressed to **346-315-5575**. On a computer, it shows the message with Copy and
-Call buttons. The note under the form explains this to visitors.
+The Booking section has a 4-step booking flow:
 
-To receive enquiries by email instead, create a form endpoint (for example Formspree)
+1. **Treatment.** Pick from the priced treatments, or choose "Not sure yet" for advice.
+2. **Date & time.** A calendar shows the next 60 days. Times run hourly from 9:00 am to
+   8:00 pm, Fulshear (Central) time. Same-day times need at least 2 hours' notice, and past
+   days and times can't be chosen.
+3. **Details.** Name, mobile number, optional email, first visit yes/no, and optional notes
+   (skin concerns, allergies, occasion).
+4. **Review & confirm.** A summary with "Change" links and the price. The client ticks a box
+   to confirm they understand it is a *request* that the spa confirms.
+
+The client then gets a confirmation screen with a booking reference (e.g. `TB-0108-K7QX`),
+an "Awaiting confirmation" status, and buttons to send the request, copy it, call, and
+save the date to Google Calendar or Apple/Outlook (.ics).
+
+Every "Book Now" button on the site (service cards, rituals, the Learn More dialog) opens the
+booking with that treatment already selected.
+
+**Where requests go.** By default nothing is sent to a server. The request is turned into
+a ready-written text message (with the reference, treatment, price, date, time and client
+details) addressed to **346-315-5575**. On phones the Messages app opens automatically;
+on computers the client can copy the message or call.
+
+To receive requests by email instead, create a form endpoint (for example Formspree)
 and either set `formEndpoint` in the `CONFIG` block at the top of `assets/js/main.js`
-or add `data-endpoint="https://…"` to the `<form id="enquiryForm">`. The note under the
-form updates automatically, and if sending fails, the visitor falls back to the text
-message option.
+or add `data-endpoint="https://…"` to `<form id="bookingForm">`. Each request then
+arrives with its reference, date, time and price. If sending fails, the client falls back
+to the text-message option.
+
+**Changing opening days, times and closures.** Edit `CONFIG.booking` in `assets/js/main.js`:
+`openDays` (0 = Sunday … 6 = Saturday), `closedDates` (holidays, e.g. `'2026-12-25'`),
+`firstSlot` / `lastSlot` (earliest and latest start time), `slotMinutes`, `leadMinutes`
+(same-day notice) and `windowDays` (how far ahead clients can book).
+
+**What this cannot do without a booking system.** The calendar does not know which times are
+already taken. The spa confirms each request by text or call. Live availability,
+instant confirmation, deposits, and automatic reminders need a back end or a booking
+platform (for example Square Appointments, Fresha or Vagaro). That is planned for the
+next phase.
 
 To change the text-message number, edit `smsNumber` / `smsDisplay` in `CONFIG`.
 

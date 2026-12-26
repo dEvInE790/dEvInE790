@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Expense Tracker</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="top">
+      <h1>Expenses</h1>
+      <label class="currency">Currency
+        <select id="currency">
+          <option value="USD">USD $</option>
+          <option value="EUR">EUR €</option>
+          <option value="GBP">GBP £</option>
+          <option value="NGN">NGN ₦</option>
+        </select>
+      </label>
+    </header>
+
+    <p id="storage-warning" class="warning" role="alert" hidden></p>
+
+    <section class="dashboard" aria-label="Dashboard">
+      <div class="total">
+        <h2>Total spending</h2>
+        <p id="total" class="total-value"></p>
+        <p id="count" class="muted"></p>
+      </div>
+      <div class="breakdown">
+        <h2>By category</h2>
+        <ul id="bars"></ul>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="add" aria-labelledby="add-title">
+        <h2 id="add-title">Add an expense</h2>
+        <form id="form" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" maxlength="80" autocomplete="off" aria-describedby="name-error">
+            <p id="name-error" class="error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input id="amount" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="amount-error">
+            <p id="amount-error" class="error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category"></select>
+          </div>
+          <button class="primary">Add expense</button>
+        </form>
+      </section>
+
+      <section class="history" aria-labelledby="list-title">
+        <h2 id="list-title" tabindex="-1">All expenses</h2>
+        <ul id="list"></ul>
+        <p id="empty" class="empty">Nothing here yet. Add your first expense and it will show up in this list.</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" hidden>
+    <span id="toast-text" role="status"></span>
+    <button id="undo" type="button">Undo</button>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

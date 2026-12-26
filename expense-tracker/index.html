@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
   <title>Expense Tracker</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main>
@@ -32,7 +32,11 @@
       </div>
       <div class="breakdown">
         <h2>By category</h2>
-        <ul id="bars"></ul>
+        <div id="chart" class="chart">
+          <svg id="pie" viewBox="-101 -101 202 202" aria-hidden="true"></svg>
+          <ul id="legend"></ul>
+        </div>
+        <p id="no-chart" class="empty">Your spending by category will appear here.</p>
       </div>
     </section>
 
@@ -66,10 +70,11 @@
     </div>
   </main>
 
+  <div id="tip" class="tip" aria-hidden="true" hidden></div>
   <div id="toast" class="toast" hidden>
     <span id="toast-text" role="status"></span>
     <button id="undo" type="button">Undo</button>
   </div>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

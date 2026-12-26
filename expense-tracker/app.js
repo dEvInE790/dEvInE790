@@ -2,6 +2,8 @@
   "use strict";
 
   const CATEGORIES = ["Food", "Transport", "Housing", "Bills", "Shopping", "Health", "Entertainment", "Other"];
+  // Tied to the category, not its size, so a colour always means the same thing.
+  const colorOf = (category) => `var(--cat-${CATEGORIES.indexOf(category) + 1})`;
   const STORE_KEY = "expense-tracker.expenses";
   const CURRENCY_KEY = "expense-tracker.currency";
   const $ = (id) => document.getElementById(id);
@@ -60,6 +62,12 @@
     return node;
   }
 
+  function swatch(category) {
+    const node = el("span", "swatch");
+    node.style.background = colorOf(category);
+    return node;
+  }
+
   const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
   let money;
   function setCurrency(code) {
@@ -67,32 +75,79 @@
     money = (cents) => format.format(cents / 100);
   }
 
+  function percent(cents, total) {
+    const p = (cents / total) * 100;
+    if (p < 1) return "<1%";
+    return p > 99 && p < 100 ? ">99%" : `${Math.round(p)}%`;
+  }
+
+  // A pie slice from one fraction of the circle to another, starting at the top.
+  function slicePath(from, to) {
+    const point = (f) => `${100 * Math.sin(f * 2 * Math.PI)} ${-100 * Math.cos(f * 2 * Math.PI)}`;
+    if (to - from > 0.99999) return "M0 -100A100 100 0 1 1 0 100A100 100 0 1 1 0 -100Z";
+    return `M0 0L${point(from)}A100 100 0 ${to - from > 0.5 ? 1 : 0} 1 ${point(to)}Z`;
+  }
+
+  function highlight(category) {
+    for (const node of document.querySelectorAll("#pie path, #legend li")) {
+      node.classList.toggle("dim", category !== null && node.dataset.category !== category);
+    }
+    if (category === null) $("tip").hidden = true;
+  }
+
+  function renderChart(total) {
+    const totals = CATEGORIES
+      .map((name) => ({ name, cents: expenses.reduce((s, e) => (e.category === name ? s + e.cents : s), 0) }))
+      .filter((c) => c.cents > 0);
+    $("chart").hidden = !totals.length;
+    $("no-chart").hidden = totals.length > 0;
+    $("tip").hidden = true;
+
+    let start = 0;
+    $("pie").replaceChildren(...totals.map((c) => {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("class", "slice");
+      path.setAttribute("d", slicePath(start / total, (start + c.cents) / total));
+      path.style.fill = colorOf(c.name);
+      path.dataset.category = c.name;
+      start += c.cents;
+      const showTip = (event) => {
+        const tip = $("tip");
+        highlight(c.name);
+        tip.textContent = `${c.name}: ${money(c.cents)} (${percent(c.cents, total)})`;
+        tip.hidden = false;
+        tip.style.left = `${Math.max(8, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8))}px`;
+        tip.style.top = `${Math.max(8, event.clientY - tip.offsetHeight - 12)}px`;
+      };
+      path.addEventListener("pointermove", showTip);
+      path.addEventListener("pointerdown", showTip);
+      path.addEventListener("pointerleave", () => highlight(null));
+      return path;
+    }));
+
+    $("legend").replaceChildren(...totals.sort((a, b) => b.cents - a.cents).map((c) => {
+      const li = el("li");
+      li.dataset.category = c.name;
+      li.append(swatch(c.name), el("span", "", c.name), el("span", "", money(c.cents)), el("span", "", percent(c.cents, total)));
+      li.addEventListener("pointerenter", () => highlight(c.name));
+      li.addEventListener("pointerleave", () => highlight(null));
+      return li;
+    }));
+  }
+
   function render() {
     const total = expenses.reduce((sum, e) => sum + e.cents, 0);
     $("total").textContent = money(total);
     $("count").textContent = expenses.length === 1 ? "1 expense" : `${expenses.length} expenses`;
 
-    const totals = CATEGORIES
-      .map((name) => ({ name, cents: expenses.reduce((s, e) => (e.category === name ? s + e.cents : s), 0) }))
-      .filter((c) => c.cents > 0)
-      .sort((a, b) => b.cents - a.cents);
-    $("bars").replaceChildren(...totals.map((c) => {
-      const li = el("li");
-      const label = el("div", "bar-label");
-      label.append(el("span", "", c.name), el("span", "", money(c.cents)));
-      const track = el("div", "track");
-      const fill = el("div", "fill");
-      fill.style.width = `${(c.cents / totals[0].cents) * 100}%`;
-      track.append(fill);
-      li.append(label, track);
-      return li;
-    }));
-    if (!totals.length) $("bars").append(el("li", "muted", "Your spending by category will appear here."));
+    renderChart(total);
 
     $("list").replaceChildren(...expenses.map((e) => {
       const li = el("li");
       const info = el("div");
-      info.append(el("p", "item-name", e.name), el("p", "muted", `${e.category}, ${dateFormat.format(new Date(e.date))}`));
+      const meta = el("p", "item-meta muted");
+      meta.append(swatch(e.category), el("span", "", `${e.category}, ${dateFormat.format(new Date(e.date))}`));
+      info.append(el("p", "item-name", e.name), meta);
       const del = el("button", "delete", "Delete");
       del.type = "button";
       del.setAttribute("aria-label", `Delete ${e.name}`);
